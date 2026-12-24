@@ -4,7 +4,7 @@ from common import *
 F=['roads.json','places.json','streets.json','signs.json','terrain.json'];bad=[]
 N={f:jload(out_path(f)) for f in F};O={f:jload(os.path.join(REPO,f)) for f in F}
 def cnt(f,d):
-    if f=='roads.json':return dict(도로=d['ne'],교차점=d['nn'],터널=len(d['tun']),터널1km이상=sum(t[1]>=1000 for t in d['tun']),안전지점자료=len(d.get('anc','')),시군구=len(d['cty']))
+    if f=='roads.json':return dict(도로=d['ne'],교차점=d['nn'],터널=len(d['tun']),터널1km이상=sum(t[1]>=1000 for t in d['tun']),안전지점자료=len(d.get('anc','')),회전금지자료=len(d.get('turn','')),시군구=len(d['cty']))
     return {'개수':len(d)} if isinstance(d,list) else {k:len(v) for k,v in d.items()}
 for f in F:
     same=N[f]==O[f];a,b=cnt(f,O[f]),cnt(f,N[f]);print(f,'똑같음' if same else '')

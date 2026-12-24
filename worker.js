@@ -70,9 +70,28 @@
           let a = this.grid.get(k); if (!a) this.grid.set(k, a = []); if (a[a.length - 1] !== i) a.push(i);
         }
       });
-      this.D = new Float64Array(n); this.B = new Int32Array(n);
-      this.hk = new Float64Array(this.A.length + 16); this.hv = new Int32Array(this.A.length + 16);
+      this.turns(d.turn);
+      const N2 = this.O.length; this.D = new Float64Array(N2); this.B = new Int32Array(N2); this.Q = new Int32Array(N2);
+      this.hk = new Float64Array(this.A2.length + 16); this.hv = new Int32Array(this.A2.length + 16);
     }
+    // 회전 금지: 금지가 걸린 도로로 들어왔을 때만 쓰는 교차점 사본을 만들고, 사본에서는 금지된 도로로 나가지 못하게 한다.
+    turns(z) {
+      const n = this.n, TO = this.TO = new Int32Array(this.m * 2), no = new Map(); for (let a = 0; a < TO.length; a++) TO[a] = this.to(a);
+      const put = (a, b) => { let s = no.get(a); if (!s) no.set(a, s = new Set()); s.add(b); };
+      if (z) {
+        const y = b64(z), r = reader(y); let a = 0, c = 0; for (const b of y) if (b < 128) c++;   // 값이 둘씩
+        for (c /= 2; c--;) { a += r.u(); put(a, a + r.z()); put(a, a ^ 1); }
+        // 금지에 걸린 뒤 네 칸 안에서는 되돌아오기(유턴)를 막는다. 안 막으면 조금 더 갔다가 돌아 나와 금지를 피하는 길을 고른다
+        let at = [...no.keys()]; for (let h = 0; h < 4; h++) { const nx = []; for (const a of at) { const v = this.to(a), s = no.get(a); for (let j = this.H[v]; j < this.H[v + 1]; j++) { const b = this.A[j]; if (s.has(b) || no.has(b)) continue; put(b, b ^ 1); nx.push(b); } } at = nx; }
+      }
+      const O = Array.from({ length: n }, (_, i) => i), H = [0], A = []; this.K = new Map();
+      for (let v = 0; v < n; v++) { for (let j = this.H[v]; j < this.H[v + 1]; j++) A.push(this.A[j]); H.push(A.length); }
+      for (const [a, s] of no) { const v = this.to(a), c = O.length; O.push(v); TO[a] = c; for (let j = this.H[v]; j < this.H[v + 1]; j++) if (!s.has(this.A[j])) A.push(this.A[j]); H.push(A.length); let k = this.K.get(v); if (!k) this.K.set(v, k = []); k.push([c, s]); }
+      this.O = Int32Array.from(O); this.H2 = Int32Array.from(H); this.A2 = Int32Array.from(A);
+    }
+    // 도로 a 로 나갈 수 있는 교차점 상태들
+    tails(a) { const v = this.from(a), k = this.K.get(v), o = [v]; if (k) for (const [c, s] of k) if (!s.has(a)) o.push(c); return o; }
+    first(v, a) { let b = v, d = this.D[v]; const k = this.K.get(v); if (k) for (const [c, s] of k) if (!(a >= 0 && s.has(a)) && this.D[c] < d) { d = this.D[c]; b = c; } return b; }
     from(a) { return a & 1 ? this.V[a >> 1] : this.U[a >> 1]; }
     to(a) { return a & 1 ? this.U[a >> 1] : this.V[a >> 1]; }
     // 되돌아올 수 없는 막다른 일방통행을 출발·도착지로 잡지 않도록 강한 연결 성분을 구한다
@@ -124,30 +143,30 @@
     }
     // starts: [[node, cost]]; 비용 함수 배열 W(간선별)로 다익스트라
     run(starts, W, ends) {
-      const { D, B, hk, hv, H, A, U, V } = this; D.fill(Infinity); B.fill(-1); let n = 0;
+      const { D, B, Q, hk, hv, TO, H2: H, A2: A } = this; D.fill(Infinity); B.fill(-1); let n = 0;
       const push = (k, v) => { let i = n++; while (i) { const p = (i - 1) >> 1; if (hk[p] <= k) break; hk[i] = hk[p]; hv[i] = hv[p]; i = p; } hk[i] = k; hv[i] = v; };
       for (const [s, c] of starts) if (c < D[s]) { D[s] = c; push(c, s); }
-      const left = new Set(ends || []);
+      const left = new Map(); for (const z of ends || []) left.set(z[0], Math.min(z[1], left.has(z[0]) ? left.get(z[0]) : Infinity)); let lim = Infinity;
       while (n) {
         const k = hk[0], x = hv[0], lk = hk[--n], lv = hv[n]; let i = 0;
         if (n) { for (;;) { let c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && hk[c + 1] < hk[c]) c++; if (hk[c] >= lk) break; hk[i] = hk[c]; hv[i] = hv[c]; i = c; } hk[i] = lk; hv[i] = lv; }
         if (k > D[x]) continue;
-        if (ends && left.delete(x) && !left.size) break;
+        if (k >= lim) break; if (ends && left.has(x)) lim = Math.min(lim, k + left.get(x));
         for (let j = H[x]; j < H[x + 1]; j++) {
-          const a = A[j], e = a >> 1, y = a & 1 ? U[e] : V[e], c = k + W[e];
-          if (c < D[y]) { D[y] = c; B[y] = a; push(c, y); }
+          const a = A[j], y = TO[a], c = k + W[a >> 1];
+          if (c < D[y]) { D[y] = c; B[y] = a; Q[y] = x; push(c, y); }
         }
       }
     }
-    startArcs(s, W) { const f = this.F[s.e], o = []; if (f & 16) o.push([this.V[s.e], W[s.e] * (1 - s.f)]); if (f & 32) o.push([this.U[s.e], W[s.e] * s.f]); return o; }
-    endArcs(t, W) { const f = this.F[t.e], o = []; if (f & 16) o.push([this.U[t.e], W[t.e] * t.f, t.e * 2]); if (f & 32) o.push([this.V[t.e], W[t.e] * (1 - t.f), t.e * 2 + 1]); return o; }
+    startArcs(s, W) { const f = this.F[s.e], o = []; if (f & 16) o.push([this.TO[s.e * 2], W[s.e] * (1 - s.f)]); if (f & 32) o.push([this.TO[s.e * 2 + 1], W[s.e] * s.f]); return o; }
+    endArcs(t, W) { const f = this.F[t.e], o = []; if (f & 16) for (const x of this.tails(t.e * 2)) o.push([x, W[t.e] * t.f, t.e * 2]); if (f & 32) for (const x of this.tails(t.e * 2 + 1)) o.push([x, W[t.e] * (1 - t.f), t.e * 2 + 1]); return o; }
     path(s, t, W) {
       if (s.e === t.e && ((t.f >= s.f && this.F[s.e] & 16) || (t.f <= s.f && this.F[s.e] & 32))) return { arcs: [], same: t.f >= s.f };
-      const en = this.endArcs(t, W); this.run(this.startArcs(s, W), W, en.map(z => z[0]));
+      const en = this.endArcs(t, W); this.run(this.startArcs(s, W), W, en);
       let b = null; for (const z of en) { const c = this.D[z[0]] + z[1]; if (c < Infinity && (!b || c < b.c)) b = { c, n: z[0] }; }
       if (!b) return null;
-      const arcs = []; let x = b.n; while (this.B[x] >= 0) { arcs.push(this.B[x]); x = this.from(this.B[x]); }
-      return { arcs: arcs.reverse(), start: x, end: b.n };
+      const arcs = []; let x = b.n; while (this.B[x] >= 0) { arcs.push(this.B[x]); x = this.Q[x]; }
+      return { arcs: arcs.reverse(), start: this.O[x], end: this.O[b.n] };
     }
     // 선택한 조건에서 "피할 터널"인지 표시
     banned(o) {
@@ -203,8 +222,8 @@
     vias(s, t, r, ban, o, tilt, greedy) {
       const arcs = r.arcs, m = arcs.length, WS = (tilt ? [0, tilt] : [0]).map(x => this.weights({ ...o, noMotorway: false }, ban, 0, x));
       ban = ban.slice(); for (const a of arcs) ban[this.T[a >> 1]] = 0; // 이 경로가 어쩔 수 없이 지나는 터널은 제외
-      const out = [], hit = new Int8Array(this.n); let cur = s, i = -1;
-      const clean = v => { const st = []; let x = v; while (!hit[x] && this.B[x] >= 0) { st.push(x); const b = this.B[x]; if (ban[this.T[b >> 1]]) { hit[x] = 2; break; } x = this.from(b); } const h = hit[x] || 1; hit[x] = h; for (const z of st) hit[z] = h; return h === 1; };
+      const out = [], hit = new Int8Array(this.O.length); let cur = s, i = -1;
+      const clean = v => { const st = []; let x = v; while (!hit[x] && this.B[x] >= 0) { st.push(x); const b = this.B[x]; if (ban[this.T[b >> 1]]) { hit[x] = 2; break; } x = this.Q[x]; } const h = hit[x] || 1; hit[x] = h; for (const z of st) hit[z] = h; return h === 1; };
       const same = z => z.e === t.e;
       for (let g = 0; g < 40; g++) {
         const good = new Uint8Array(m).fill(1); let done = true;
@@ -213,9 +232,9 @@
           let e = null; for (const z of this.endArcs(t, W)) { const c = this.D[z[0]] + z[1]; if (!e || c < e.c) e = { c, n: z[0] }; }
           if (!same(cur) && !(e && clean(e.n))) done = false;
           for (let j = i + 1; j < m; j++) {
-            const a = arcs[j], u = this.from(a);
+            const a = arcs[j], u = this.first(this.from(a), a);
             // 간선 한가운데를 찍으므로 시작점 쪽에서 먼저 도달하면 된다
-            if (this.T[a >> 1] || !clean(u) || this.D[u] > this.D[this.to(a)]) good[j] = 0;
+            if (this.T[a >> 1] || !clean(u) || this.D[u] > this.D[this.first(this.to(a), -1)]) good[j] = 0;
           }
         }
         if (done) return out;

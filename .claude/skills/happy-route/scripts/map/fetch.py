@@ -15,6 +15,7 @@ MINOR=['residential','unclassified','living_street','service','unknown']
 SEG='theme=transportation/type=segment/';BASE='theme=base/type='
 J={
  'seg':(SEG,['id','geometry','class','subclass','connectors','road_flags','access_restrictions','speed_limits','names','routes','level_rules'],IN&ROAD&isin('class',['motorway','trunk','primary','secondary','tertiary'])),
+ 'turn':(SEG,['id','prohibited_transitions'],WIDE&ROAD&f('prohibited_transitions').is_valid()),
  'st':(SEG,['geometry','class','names'],IN&ROAD&isin('class',['residential','unclassified','living_street','service','secondary','tertiary','primary'])&NAMED),
  'div':('theme=divisions/type=division/',['id','country','region','subtype','names','geometry'],IN&(f('country')=='KR')),
  'area':('theme=divisions/type=division_area/',['id','country','subtype','class','names','geometry'],(X1>124)&(X0<132)&(Y1>33)&(Y0<39)&(f('country')=='KR')&isin('subtype',['region','county'])),

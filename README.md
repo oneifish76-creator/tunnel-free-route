@@ -6,7 +6,7 @@
 
 - `index.html` 화면
 - `worker.js` 경로 계산
-- `roads.json` 도로망과 터널
+- `roads.json` 도로망, 터널, 회전 금지
 - `signs.json` 고속도로 번호·이름과 IC·JC
 - `terrain.json` 숲·강·호수·산 이름
 - `d/` 크게 볼 때만 받는 상세 도로 지도 (0.1도 칸별)

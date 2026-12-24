@@ -36,6 +36,7 @@ python3 .claude/skills/happy-route/scripts/map/compare.py
 | `graph` | `raw.pkl` | 도로 조각을 잇고, 붙어 있는 터널·지하차도 조각을 하나로 묶어 길이를 잰다 |
 | `ids` | `raw.pkl` | **공개된 터널 번호에 맞춘다** |
 | `pack` | `roads.json`, `places.json` | 갈림 없는 도로를 합쳐 줄인다. 속도 추정도 여기 있다 |
+| `turns` | `roads.json` 의 `turn` | 회전 금지. 도로 번호로 적으므로 `pack` 을 다시 하면 이것도 다시 한다 |
 | `tunnel_names` | `roads.json` | 이름 채우기. 손으로 정한 이름은 `FIX` |
 | `places` `address` `city_halls` | `places.json`, `streets.json` | 아파트, 도로명과 건물번호 기준점, 빠진 청사 |
 | `signs` | `signs.json` | 고속도로 번호·이름, IC·JC |
@@ -59,6 +60,7 @@ python3 .claude/skills/happy-route/scripts/map/compare.py
 - 지하차도는 터널 표시나 덮인 도로(`is_covered`) 표시가 있어야 잡힌다.
 - 건물번호는 상점·시설 주소에서 뽑은 기준점이라, 없는 번호는 가까운 번호 사이로 추정하고 화면에 '건물 부근'이라고 적는다.
 - 일부 시·군청은 위치가 없어 지역 중심으로 안내한다.
+- 회전 금지는 등록된 것만 있다. 시간대·차종 조건이 붙은 것과 여러 도로를 거치는 금지는 넣지 않았다.
 - 자료의 항목 이름이 바뀌면 `fetch.py` 가 '자료가 비었다'로 멈춘다. 그때는 Overture 의 변경 안내를 본다.
 
 ## 출처 표시

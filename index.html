@@ -45,7 +45,7 @@ button[aria-pressed=true]{background:var(--sign);border-color:var(--sign);color:
 .card{display:block;width:100%;text-align:left;padding:14px;margin:0 0 10px;border:2px solid var(--line);border-radius:8px;font-weight:400;line-height:1.45}
 .card[aria-pressed=true]{background:var(--pale);color:var(--ink);border-color:var(--go)}
 .card b{font-size:16px}.card .t{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;align-items:baseline}.card .n{font-size:24px;font-weight:800}
-.card p{margin:4px 0 0;font-size:15px}.bad{color:var(--tun);font-weight:600}
+.card p{margin:4px 0 0;font-size:15px}.card .tt b{font-size:18px}.pin .ti{flex:none;font-size:16px;font-weight:800;min-width:76px;text-align:right}.bad{color:var(--tun);font-weight:600}
 .strip{position:relative;display:block;height:14px;margin-top:10px;background:var(--r1);border-radius:3px;overflow:hidden}
 .strip i{position:absolute;top:0;bottom:0;background:var(--ok);min-width:2px}.strip i.x{background:var(--tun)}
 h2{font-size:21px;line-height:1.25;margin:22px 0 8px;font-weight:800}h2:first-child{margin-top:0}
@@ -59,7 +59,7 @@ ul.t li.hl{background:var(--pale);box-shadow:0 0 0 2px var(--yel);border-radius:
 ol,ul.t{padding:0;margin:0;list-style:none}ol li,ul.t li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 ol li>span,ul.t li>span{flex:1}ol small,ul.t small{display:block;color:var(--dim);font-size:14px}ol button,ul.t button{font-size:14px;padding:0 10px;flex:none}
 ol li::before{content:counter(v);counter-increment:v;flex:none;width:28px;height:28px;border-radius:50%;background:var(--sign);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}ol{counter-reset:v}
-#smsg:empty{display:none}.note{color:var(--dim);font-size:15px;margin:8px 0}
+#smsg:empty,#hmsg:empty{display:none}.note{color:var(--dim);font-size:15px;margin:8px 0}
 #zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}#zoom button{width:44px;padding:0;font-size:20px}
 #hint{position:absolute;left:12px;top:12px;right:68px;margin:0;background:var(--yel);color:#10192b;padding:8px 12px;border-radius:6px;font-weight:600}#hint:empty{display:none}#edb{position:absolute;left:12px;top:12px;max-width:calc(100% - 80px)}#edb>button{box-shadow:0 1px 4px #0003}#edp{background:var(--bg);border:2px solid var(--yel);border-radius:8px;padding:8px 10px}#edp p{margin:0 0 8px;font-size:15px;line-height:1.4}#edp div{display:flex;flex-wrap:wrap;gap:6px}#edp button{padding:0 12px}#edb [hidden],#edb[hidden]{display:none}
 #att{position:absolute;left:0;bottom:0;margin:0;padding:3px 8px;font-size:13px;background:var(--bg);color:var(--dim)}
@@ -72,7 +72,7 @@ ol li::before{content:counter(v);counter-increment:v;flex:none;width:28px;height
 <section id="form">
 <div class="pt"><label for="from">출발지</label><div><input type="text" id="from" autocomplete="off" placeholder="아파트 이름 또는 도로명 주소"><button type="button" id="pf">지도에서</button></div><ul id="lf"></ul></div>
 <div class="pt"><label for="to">도착지</label><div><input type="text" id="to" autocomplete="off" placeholder="아파트 이름 또는 도로명 주소"><button type="button" id="pt">지도에서</button></div><ul id="lt"></ul></div>
-<p class="note" id="smsg"></p><button type="button" id="swap">출발·도착 바꾸기</button>
+<p class="note" id="smsg"></p><p class="note" id="hmsg" role="status"></p><button type="button" id="here">현재 위치에서 출발</button> <button type="button" id="swap">출발·도착 바꾸기</button>
 <div id="lim"><label for="min">피할 터널·지하차도 길이</label><output id="minv" for="min"></output>
 <div class="sl"><button type="button" id="mdn" aria-label="100m 줄이기">−</button><input type="range" id="min" min="0" max="5000" step="100"><button type="button" id="mup" aria-label="100m 늘리기">+</button></div>
 <div class="tk" aria-hidden="true"><span>모두</span><span>1km</span><span>2km</span><span>3km</span><span>4km</span><span>5km</span></div><p class="note" id="minn"></p></div>
@@ -86,10 +86,10 @@ ol li::before{content:counter(v);counter-increment:v;flex:none;width:28px;height
 </main>
 <section id="notes"><div>
 <div><h2>출발 전에 확인하세요</h2><p>내비 앱이 열리면 경유지가 모두 들어갔는지, 지도 위 길이 이 화면과 같은지 보세요. 실시간 교통에 따라 내비가 다른 길을 고를 수 있습니다.</p><p>길을 벗어나면 다음 경유지까지 새로 찾으면서 터널로 안내할 수 있습니다. 옆자리에서 이 화면을 함께 봐 주면 좋습니다.</p></div>
-<div><h2>계산 기준</h2><p>터널 위치와 길이는 2026년 12월판 공개 지도(OpenStreetMap 기반)에서 가져왔습니다. 새로 개통했거나 지도에 표시되지 않은 터널은 빠질 수 있습니다.</p><p>지하차도와 방음터널도 지도에 표시된 것은 터널과 똑같은 길이 기준으로 피합니다. 시간은 막히지 않을 때의 추정이고, 통행료·공사·눈길 통제는 반영하지 않습니다.</p></div>
+<div><h2>계산 기준</h2><p>터널 위치와 길이는 2026년 12월판 공개 지도(OpenStreetMap 기반)에서 가져왔습니다. 새로 개통했거나 지도에 표시되지 않은 터널은 빠질 수 있습니다.</p><p>지하차도와 방음터널도 지도에 표시된 것은 터널과 똑같은 길이 기준으로 피합니다. 공개 지도에 등록된 회전 금지는 지키지만, 시간대별 금지나 등록되지 않은 금지는 빠질 수 있습니다. 시간은 막히지 않을 때의 추정이고, 통행료·공사·눈길 통제는 반영하지 않습니다.</p></div>
 <div><h2>옛 고갯길 주의</h2><p>터널을 피하면 미시령옛길 같은 산길로 가는 경우가 많습니다. 길이 좁고 굽이가 많으며, 겨울에는 얼거나 통제될 수 있으니 출발 전에 도로 상황을 확인하세요.</p></div>
 <div id="tell" hidden><h2>알리기와 공유</h2><p>빠진 터널이나 이상한 길을 알려 주시면 고치는 데 도움이 됩니다. 구글 설문지로 열립니다. 이름이나 집 주소는 적지 마세요.</p><div class="links"><a class="btn" id="bug" target="_blank" rel="noopener" href="https://docs.google.com/forms/d/e/1FAIpQLSctVIkgyl3cu5uraw6XIFkNU0d3ZeGZzz3Sd_ZywYdQHOQgGw/viewform">의견 보내기</a><button type="button" id="share">이 페이지 공유하기</button></div></div>
-<div><h2>입력한 주소</h2><p>출발지와 도착지는 지금 쓰는 브라우저에만 저장됩니다. 내비 버튼을 누르면 그 내비 앱으로 전달됩니다.</p></div>
+<div><h2>입력한 주소</h2><p>출발지와 도착지, 현재 위치는 지금 쓰는 브라우저에만 저장됩니다. 내비 버튼을 누르면 그 내비 앱으로 전달됩니다.</p></div>
 </div></section>
 <script>
 {
@@ -104,11 +104,15 @@ try{const z=JSON.parse(localStorage.getItem('tunnel-v1'));if(z&&z.from&&z.to)S={
 if(window.claude?.hot?.data?.from)S={...S,...window.claude.hot.data};
 for(const [v,t] of OKAY)if(S.v<v){S.allow=[...new Set([...S.allow,...t])];S.ban=S.ban.filter(z=>!t.includes(z));S.v=v}
 if(S.v<4){S.min=Math.max(S.min,2000);S.v=4} // 2km 미만 터널은 지나도 됨
+// 저장해 둔 현재 위치는 시간이 지나면 지금 위치가 아니므로 이름을 바꿔 알린다
+for(const k of ['from','to'])if(S[k]?.at&&Date.now()-S[k].at>6e5)S[k]={...S[k],n:'지난번 위치',at:0};
 window.claude?.hot?.snapshot?.(()=>S);
 const save=()=>{try{localStorage.setItem('tunnel-v1',JSON.stringify(S))}catch(e){}};
 let tun=null,R=null,sel=0,places=null,roads=null,ctyN=[],ctyK=[],hl=0,base=null,land=null,pick=null,ready=false,rid=0,view={x:127.9,y:36.6,k:60};
 const km=m=>m<1000?Math.round(m)+'m':(m/1000).toFixed(m<10000?1:0)+'km';
 const hm=s=>{const m=Math.round(s/60);return m<60?m+'분':Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':'')};
+// 터널 안에 있는 시간: 1분 미만은 5초, 그 이상은 10초 단위
+const ts=s=>{if(s<57.5)return Math.max(5,Math.round(s/5)*5)+'초';const q=Math.round(s/10)*10;return Math.floor(q/60)+'분'+(q%60?'\u00a0'+q%60+'초':'')};
 const tname=t=>!t.name?'이름 없는 터널':/터널|지하|굴|교차로/.test(t.name)?t.name:t.name+' 터널';
 const W=new Worker('worker.js');
 
@@ -180,7 +184,7 @@ for(const [k,li,pb] of [['from','lf','pf'],['to','lt','pt']]){
   const I=$(k),L=$(li);let o=[],on=0;I.value=S[k]?S[k].n:'';
   const show=()=>{const q=I.value;o=find(q);L.innerHTML=o.map((z,i)=>`<li class="${i===on?'on':''}" data-i="${i}">${esc(z.n)}<small>${esc(z.c)}</small></li>`).join('')||(q.trim().length>1&&!(S[k]&&S[k].n===q)?`<li>${wait||!ready&&!ctyN.length?'주소 목록을 받는 중입니다. 잠시 뒤 자동으로 찾습니다.':'찾지 못했습니다. 도로명과 건물번호, 아파트 이름, 가까운 역 이름으로 찾거나 지도에서 고르세요.'}</li>`:'')};
   const take=z=>{if(!z)return;S[k]={n:z.n,x:z.x,y:z.y};I.value=z.n;L.innerHTML='';save();draw()};
-  let tm=0;I.addEventListener('input',()=>{on=0;S[k]=null;clearTimeout(tm);tm=setTimeout(show,120)});
+  let tm=0;I.addEventListener('input',()=>{if(k==='from')$('hmsg').textContent='';on=0;S[k]=null;clearTimeout(tm);tm=setTimeout(show,120)});
   again.push(()=>{if(document.activeElement===I&&!S[k]&&I.value)show()});
   settle[k]=()=>{if(!S[k]&&I.value.trim())take(find(I.value)[0])};
   I.addEventListener('focus',()=>I.select());
@@ -190,12 +194,21 @@ for(const [k,li,pb] of [['from','lf','pf'],['to','lt','pt']]){
   $(pb).onclick=()=>{edEnd();pick=pick===k?null:k;hint();if(pick)$('mapbox').scrollIntoView({block:'nearest'})};
 }
 const hint=()=>{$('edb').hidden=!R||!!pick;$('hint').textContent=pick?(pick==='from'?'출발지':'도착지')+'로 쓸 곳을 지도에서 누르세요':'';for(const [k,b] of [['from','pf'],['to','pt']])$(b).setAttribute('aria-pressed',pick===k)};
+// 현재 위치: 눌렀을 때 한 번만 읽고, 이 브라우저 밖으로는 내비를 열 때만 나간다
+$('here').onclick=()=>{const b=$('here'),say=t=>{$('hmsg').textContent=t},end=()=>{b.disabled=false;b.textContent='현재 위치에서 출발'};
+  if(!navigator.geolocation)return say('이 브라우저에서는 현재 위치를 읽을 수 없습니다. 주소로 찾거나 지도에서 고르세요.');
+  b.disabled=true;b.textContent='현재 위치를 찾는 중';say('');
+  navigator.geolocation.getCurrentPosition(p=>{end();const {longitude:x,latitude:y,accuracy:q}=p.coords;
+    if(x<124.5||x>131||y<33||y>38.7)return say('현재 위치가 한국 도로 지도 밖입니다. 출발지를 직접 고르세요.');
+    S.from={n:'현재 위치',x,y,at:Date.now()};$('from').value=S.from.n;const c=near(S.from).trim();
+    say(`현재 위치: ${c?c+' 부근, ':''}오차 약 ${km(Math.max(5,q))}`+(q>200?'. 오차가 큽니다. 지도에서 출발지가 맞는지 보세요.':''));save();draw();go()},
+  e=>{end();say(e.code===1?'위치 사용이 허용되지 않았습니다. 브라우저 설정에서 이 페이지의 위치 권한을 허용하거나 주소로 찾으세요.':e.code===3?'위치를 찾는 데 시간이 너무 오래 걸립니다. 하늘이 보이는 곳에서 다시 누르세요.':'현재 위치를 찾지 못했습니다. 휴대폰의 위치 기능이 켜져 있는지 보세요.')},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})};
 $('swap').onclick=()=>{[S.from,S.to]=[S.to,S.from];$('from').value=S.from?.n||'';$('to').value=S.to?.n||'';save();go()};
 const mkm=v=>v<1000?v+'m':+(v/1000).toFixed(1)+'km';
 let mt=0;
 const mins=()=>{const v=S.min<=1?0:S.min;$('min').value=v;$('min').style.setProperty('--p',v/50+'%');
   const t=v?mkm(v)+' 이상 모두 피하기':'길이에 상관없이 모두 피하기';$('minv').textContent=t;$('min').setAttribute('aria-valuetext',t);
-  $('minn').textContent=R&&tun?`지금 고른 빠른 길에는 해당하는 곳이 ${R.routes[0].tunnels.filter(z=>S.ban.includes(z.id)||(tun[z.id-1][1]>=S.min&&!S.allow.includes(z.id))).length}개 있습니다.`:''};
+  $('minn').textContent=(v>=100?`${mkm(v)}는 시속 80km로 약 ${ts(v/80*3.6)} 걸리는 길이입니다. `:'')+(R&&tun?`지금 고른 빠른 길에는 해당하는 곳이 ${R.routes[0].tunnels.filter(z=>S.ban.includes(z.id)||(tun[z.id-1][1]>=S.min&&!S.allow.includes(z.id))).length}개 있습니다.`:'')};
 const setMin=v=>{S.min=Math.max(1,Math.min(5000,v));mins();save();clearTimeout(mt);mt=setTimeout(go,450)};mins();
 $('min').oninput=e=>setMin(+e.target.value);
 $('mdn').onclick=()=>setMin((S.min<=1?0:S.min)-100);$('mup').onclick=()=>setMin((S.min<=1?0:S.min)+100);
@@ -235,13 +248,13 @@ function mkItems(){const r=R.routes[sel],f=R.routes[0],mk=(t,l,av)=>{const m=l[M
   items.forEach((t,i)=>{t.no=i+1;t.label=tname(t);t.spot=/터널|지하|굴/.test(t.name)?t.where:near(t).trim()+' 부근'});if(!items.some(t=>t.id===hl))hl=0}
 const okay=t=>!t.banned;
 const choose=t=>`<span class="seg" role="group" aria-label="${esc(t.label)}"><button type="button" data-t="${t.id}" data-b="0" aria-pressed="${!okay(t)}">피하기</button><button type="button" data-t="${t.id}" data-b="1" aria-pressed="${okay(t)}">괜찮음</button></span>`;
-const row=t=>`<li id="t${t.no}" class="${t.id===hl?'hl':''}"><button type="button" class="pin${t.banned?' x':''}" data-go="${t.id}"><i>${t.no}</i><span>${esc(t.label)} <b>${km(t.len)}</b><small>${esc(t.spot)}, 약 ${t.sec<60?Math.max(1,Math.round(t.sec))+'초':hm(t.sec)}</small></span></button>${choose(t)}</li>`;
+const row=t=>`<li id="t${t.no}" class="${t.id===hl?'hl':''}"><button type="button" class="pin${t.banned?' x':''}" data-go="${t.id}"><i>${t.no}</i><span>${esc(t.label)} <b>${km(t.len)}</b><small>${esc(t.spot)}</small></span><span class="ti">${ts(t.sec)}</span></button>${choose(t)}</li>`;
 function setT(id,ok){const p=pair(id);S.allow=S.allow.filter(z=>!p.includes(z));S.ban=S.ban.filter(z=>!p.includes(z));(ok?S.allow:S.ban).push(...p);picks();save();go()}
 function focusT(id,zoomTo){hl=id;const t=items.find(z=>z.id===id);document.querySelectorAll('ul.t li.hl').forEach(e=>e.classList.remove('hl'));
   if(t){const li=$('t'+t.no);if(li){const d=li.closest('details');if(d)d.open=true;li.classList.add('hl');if(!zoomTo&&matchMedia('(min-width:960px)').matches)li.scrollIntoView({block:'center',behavior:'smooth'})}
     if(zoomTo){view.x=t.x;view.y=t.y;view.k=Math.max(view.k,Math.min(9000,w*.45/(t.len/111320)));const b=$('mapbox').getBoundingClientRect();if(b.bottom<120||b.top>innerHeight-120||!matchMedia('(min-width:960px)').matches)$('mapbox').scrollIntoView({block:'start',behavior:'smooth'})}}
   tip();draw()}
-function tip(){const t=items.find(z=>z.id===hl);$('tip').hidden=!t;if(t)$('tip').innerHTML=`<p><b>${t.no}. ${esc(t.label)}</b> ${km(t.len)}<small>${esc(t.spot)}${t.av?', 지금은 이 터널을 피해서 갑니다':''}</small></p>${choose(t)}<button type="button" id="tipx" aria-label="닫기">✕</button>`}
+function tip(){const t=items.find(z=>z.id===hl);$('tip').hidden=!t;if(t)$('tip').innerHTML=`<p><b>${t.no}. ${esc(t.label)}</b> ${km(t.len)}<small>지나는 데 약 ${ts(t.sec)} (시속 ${Math.round(t.len/t.sec*3.6)}km 기준), 막히면 더 걸립니다</small><small>${esc(t.spot)}${t.av?', 지금은 이 터널을 피해서 갑니다':''}</small></p>${choose(t)}<button type="button" id="tipx" aria-label="닫기">✕</button>`}
 $('tip').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='tipx')focusT(0);else setT(+b.dataset.t,b.dataset.b==='1')};
 const vlist=r=>r.vias.length?`<h2>경유지</h2><p class="note">지도의 '경유지 고치기'를 누르면 번호를 끌어 옮기거나 새로 넣을 수 있습니다.</p><ol>${r.vias.map((v,i)=>`<li><span>${esc(v.road||'이름 없는 도로')}<small>${esc(near(v))} 부근${v.clear>0&&v.clear<25?', 옆 도로와 가까워 내비가 다른 길로 잡을 수 있음':''}</small></span><button type="button" data-xy="${f5(v.y)}, ${f5(v.x)}">좌표 복사</button><button type="button" data-dv="${i}" aria-label="${i+1}번 경유지 지우기">지우기</button></li>`).join('')}</ol>`:'';
 function out(){
@@ -251,7 +264,7 @@ function out(){
   const m=R.min,what=m<=1?'터널·지하차도':mkm(m)+' 이상 터널·지하차도',r=R.routes[sel],f=R.routes[0];
   let h='<h2>길 비교</h2>'+R.routes.map((q,i)=>{const b=q.tunnels.filter(t=>t.banned),mx=Math.max(0,...q.tunnels.map(t=>t.len)),dt=q.sec-f.sec;
     const last=q===R.routes.filter(z=>z.mode<3).pop()&&i>0,name=q.mode===3?LB[3]:q.mode===0?LB[0]:last?LB[2]:LB[1];
-    return`<button type="button" class="card" id="c${i}" data-c="${i}" aria-pressed="${i===sel}"><span class="t"><b>${name}</b><span class="n">${hm(q.sec)}</span></span><p>${km(q.len)}${dt>60?', 빠른 길보다 '+hm(dt)+' 더':''}</p><p class="${b.length?'bad':''}">피할 ${what} ${b.length?b.length+'개':'없음'}${mx?', 가장 긴 곳 '+km(mx):''}</p><span class="strip" aria-hidden="true">${q.tunnels.map(t=>`<i class="${t.banned?'x':''}" style="left:${t.at/q.len*100}%;width:${t.len/q.len*100}%"></i>`).join('')}</span></button>`}).join('')+`<p class="note">띠는 출발지에서 도착지까지의 길이고, 빨간 칸이 피하려는 터널·지하차도, 나머지 칸이 더 짧거나 괜찮다고 정한 곳입니다.</p>`;
+    return`<button type="button" class="card" id="c${i}" data-c="${i}" aria-pressed="${i===sel}"><span class="t"><b>${name}</b><span class="n">${hm(q.sec)}</span></span><p>${km(q.len)}${dt>60?', 빠른 길보다 '+hm(dt)+' 더':''}</p><p class="${b.length?'bad':''}">피할 ${what} ${b.length?b.length+'개':'없음'}${mx?', 가장 긴 곳 '+km(mx):''}</p>${mx?`<p class="tt">터널 안 <b>${ts(q.tunnels.reduce((a,t)=>a+t.sec,0))}</b>, 한 번에 가장 오래 <b>${ts(Math.max(...q.tunnels.map(t=>t.sec)))}</b></p>`:''}<span class="strip" aria-hidden="true">${q.tunnels.map(t=>`<i class="${t.banned?'x':''}" style="left:${t.at/q.len*100}%;width:${t.len/q.len*100}%"></i>`).join('')}</span></button>`}).join('')+`<p class="note">띠는 출발지에서 도착지까지의 길이고, 빨간 칸이 피하려는 터널·지하차도, 나머지 칸이 더 짧거나 괜찮다고 정한 곳입니다. 터널 안에 있는 시간은 막히지 않을 때의 추정입니다.</p>`;
   if(R.routes.filter(z=>z.mode<3).length===1&&sel===0)h+=`<p>가장 빠른 길에 피할 터널이 없습니다. 그대로 출발하셔도 됩니다.</p>`;
   const left=r.tunnels.filter(t=>t.banned);
   if(r.mode===2&&left.length)h+=`<p class="bad">다른 길이 없어 피하지 못한 터널이 ${left.length}개 있습니다.</p>`;
@@ -314,7 +327,7 @@ function tags(){hits=[];box=[];free=(x,y,W,H)=>x>2&&y>2&&x+W<w-2&&y+H<h-2&&!(x+W
   for(const [t,x,y] of CITY){const [a,b]=px(x,y);if(a>-20&&b>-20&&a<w+20&&b<h+20)box.push([a-16,b-14,32,18])}
   cx.textAlign='left';const L=[...(R?items:[])].sort((a,b)=>(b.id===hl)-(a.id===hl)||b.banned-a.banned||b.len-a.len);
   for(const t of L){const [a,b]=px(t.x,t.y),on=t.id===hl;if(a<-20||b<-20||a>w+20||b>h+20)continue;if(t.len*view.k/111320<1.2&&t.len<200&&!on)continue;
-    cx.font=(on?'800 14px':'600 13px')+' "Gothic A1",sans-serif';const full=t.no+' '+t.label+' '+km(t.len),bg=t.banned?'#c4230d':C.ink,fg=t.banned?'#fff':C.bg;
+    cx.font=(on?'800 14px':'600 13px')+' "Gothic A1",sans-serif';const full=t.no+' '+t.label+' '+km(t.len)+' '+ts(t.sec),bg=t.banned?'#c4230d':C.ink,fg=t.banned?'#fff':C.bg;
     for(const s of [full,''+t.no]){const W=cx.measureText(s).width+12,H=22;let p=null;
       for(const [i,j] of [[10,-28],[10,8],[-W-10,-28],[-W-10,8],[-W/2,-36],[-W/2,16],[16,-52],[16,32],[-W-16,-52],[-W-16,32]])if(free(a+i,b+j,W,H)){p=[a+i,b+j];break}
       if(!p)continue;box.push([p[0]-1,p[1]-1,W+2,H+2]);cx.beginPath();cx.moveTo(a,b);cx.lineTo(p[0]+(p[0]>a?0:p[0]+W<a?W:W/2),p[1]+H/2);cx.strokeStyle=on?'#ffcf24':bg;cx.lineWidth=1.5;cx.stroke();
