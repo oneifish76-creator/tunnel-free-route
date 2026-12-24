@@ -12,7 +12,7 @@
 
 시간은 막히지 않을 때의 추정치이며, 지도에 없는 터널은 빠질 수 있습니다. 출발 전에 내비 앱에서 경로를 확인하세요.
 
-빠진 터널이나 잘못된 길은 [Issues](https://github.com/oneifish76-creator/tunnel-free-route/issues)에 알려 주세요. 글은 공개되니 집 주소는 적지 마세요.
+빠진 터널이나 잘못된 길은 [의견 보내기 설문지](https://docs.google.com/forms/d/e/1FAIpQLSctVIkgyl3cu5uraw6XIFkNU0d3ZeGZzz3Sd_ZywYdQHOQgGw/viewform)로 알려 주세요. 이름이나 집 주소는 적지 마세요.
 
 ## 자료 출처
 

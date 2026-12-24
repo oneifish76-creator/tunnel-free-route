@@ -88,7 +88,7 @@ ol li::before{content:counter(v);counter-increment:v;flex:none;width:28px;height
 <div><h2>출발 전에 확인하세요</h2><p>내비 앱이 열리면 경유지가 모두 들어갔는지, 지도 위 길이 이 화면과 같은지 보세요. 실시간 교통에 따라 내비가 다른 길을 고를 수 있습니다.</p><p>길을 벗어나면 다음 경유지까지 새로 찾으면서 터널로 안내할 수 있습니다. 옆자리에서 이 화면을 함께 봐 주면 좋습니다.</p></div>
 <div><h2>계산 기준</h2><p>터널 위치와 길이는 2026년 12월판 공개 지도(OpenStreetMap 기반)에서 가져왔습니다. 새로 개통했거나 지도에 표시되지 않은 터널은 빠질 수 있습니다.</p><p>지하차도와 방음터널도 지도에 표시된 것은 터널과 똑같은 길이 기준으로 피합니다. 시간은 막히지 않을 때의 추정이고, 통행료·공사·눈길 통제는 반영하지 않습니다.</p></div>
 <div><h2>옛 고갯길 주의</h2><p>터널을 피하면 미시령옛길 같은 산길로 가는 경우가 많습니다. 길이 좁고 굽이가 많으며, 겨울에는 얼거나 통제될 수 있으니 출발 전에 도로 상황을 확인하세요.</p></div>
-<div id="tell" hidden><h2>알리기와 공유</h2><p>빠진 터널이나 이상한 길을 알려 주시면 고치는 데 도움이 됩니다. GitHub 로그인이 필요하고 글은 누구나 볼 수 있으니 집 주소는 적지 마세요.</p><div class="links"><a class="btn" id="bug" target="_blank" rel="noopener">잘못된 곳 알리기</a><button type="button" id="share">이 페이지 공유하기</button></div></div>
+<div id="tell" hidden><h2>알리기와 공유</h2><p>빠진 터널이나 이상한 길을 알려 주시면 고치는 데 도움이 됩니다. 구글 설문지로 열립니다. 이름이나 집 주소는 적지 마세요.</p><div class="links"><a class="btn" id="bug" target="_blank" rel="noopener" href="https://docs.google.com/forms/d/e/1FAIpQLSctVIkgyl3cu5uraw6XIFkNU0d3ZeGZzz3Sd_ZywYdQHOQgGw/viewform">의견 보내기</a><button type="button" id="share">이 페이지 공유하기</button></div></div>
 <div><h2>입력한 주소</h2><p>출발지와 도착지는 지금 쓰는 브라우저에만 저장됩니다. 내비 버튼을 누르면 그 내비 앱으로 전달됩니다.</p></div>
 </div></section>
 <script>
@@ -346,7 +346,6 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 const ro=new ResizeObserver(()=>{const d=devicePixelRatio||1,o=w;w=cv.clientWidth;h=cv.clientHeight;cv.width=w*d;cv.height=h*d;if(!o||R)fit();else draw()});ro.observe(cv);
 const re=()=>{cols();draw()};new MutationObserver(re).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',re);document.fonts?.ready.then(draw);
 if(WEB){$('tell').hidden=false;const U='https://oneifish76-creator.github.io/tunnel-free-route/';
-  $('bug').href='https://github.com/oneifish76-creator/tunnel-free-route/issues/new?title='+encodeURIComponent('잘못된 곳: ')+'&body='+encodeURIComponent('무엇이 잘못됐나요? (예: 빠진 터널, 이상한 길, 앱이 안 열림)\n\n어디인가요? (도로 이름이나 터널 이름. 집 주소는 적지 마세요)\n\n쓰신 내비 앱과 휴대폰:\n');
   $('share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'해피 길찾기',text:'긴 터널을 피하는 길찾기',url:U});else{await navigator.clipboard.writeText(U);$('share').textContent='주소를 복사했습니다'}}catch(e){if(e.name!=='AbortError')$('share').textContent='주소창의 주소를 복사해 주세요'}};
   const ua=navigator.userAgent;if(/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|DaumApps/i.test(ua)){$('inapp').hidden=false;$('inapp').innerHTML=/KAKAOTALK/i.test(ua)?`카카오톡 안에서는 내비 앱이 열리지 않을 수 있습니다. <a href="kakaotalk://web/openExternal?url=${encodeURIComponent(U)}">기본 브라우저로 열기</a>`:'앱 안의 브라우저에서는 내비 앱이 열리지 않을 수 있습니다. 메뉴에서 다른 브라우저로 열기를 눌러 주세요.'}}
 }
