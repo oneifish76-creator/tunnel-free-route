@@ -1,8 +1,13 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<title>해피 길찾기</title>
+<title>해피 길찾기 - 긴 터널 피하는 길찾기</title>
 <meta name="claude:search" content="한국 도로에서 긴 터널을 피해 가는 길을 찾는 길찾기 도구. 출발지와 도착지를 주소나 아파트 이름으로 찾고 피할 터널 길이를 슬라이더로 정하면 빠른 길·절충 길·터널 회피 길을 지도와 터널 띠그림으로 비교하고, 회피 길을 따라가게 하는 경유지를 자동으로 골라 카카오맵 링크로 연다. Tunnel-avoiding route planner, 터널 우회 내비 경유지 생성기.">
-<meta name="robots" content="noindex">
+<meta name="description" content="긴 터널이 힘든 분을 위한 무료 길찾기입니다. 피할 터널 길이를 정하면 돌아가는 길을 찾아 카카오맵, 네이버지도, 티맵으로 넘겨줍니다.">
+<link rel="canonical" href="https://oneifish76-creator.github.io/tunnel-free-route/">
+<link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="해피 길찾기">
+<meta property="og:type" content="website"><meta property="og:site_name" content="해피 길찾기"><meta property="og:locale" content="ko_KR"><meta property="og:url" content="https://oneifish76-creator.github.io/tunnel-free-route/">
+<meta property="og:title" content="해피 길찾기 - 긴 터널 피하는 길찾기"><meta property="og:description" content="긴 터널이 힘든 분을 위한 무료 길찾기입니다. 피할 터널 길이를 정하면 돌아가는 길을 찾아 카카오맵, 네이버지도, 티맵으로 넘겨줍니다.">
+<meta property="og:image" content="https://oneifish76-creator.github.io/tunnel-free-route/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap">
 <style>
@@ -58,9 +63,11 @@ ol li::before{content:counter(v);counter-increment:v;flex:none;width:28px;height
 #zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}#zoom button{width:44px;padding:0;font-size:20px}
 #hint{position:absolute;left:12px;top:12px;right:68px;margin:0;background:var(--yel);color:#10192b;padding:8px 12px;border-radius:6px;font-weight:600}#hint:empty{display:none}
 #att{position:absolute;left:0;bottom:0;margin:0;padding:3px 8px;font-size:13px;background:var(--bg);color:var(--dim)}
+#warn{background:#ffcf24;color:#10192b;padding:10px 20px}#warn p{margin:0;max-width:1200px;line-height:1.45}#warn p+p{margin-top:8px}#warn a{color:inherit;font-weight:800}
 #notes{background:var(--pale)}#notes>div{max-width:1240px;margin:auto;display:grid;gap:8px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}#notes h2{margin:0 0 6px}#notes p{margin:0 0 10px;max-width:65ch}
 </style></head><body>
-<header><h1>해피 길찾기</h1><p>긴 터널과 지하차도를 피하는 길을 찾고, 카카오맵이 그 길로 안내하도록 경유지를 넣어 줍니다.</p></header>
+<header><h1>해피 길찾기</h1><p>긴 터널과 지하차도를 피하는 길을 찾고, 내비 앱이 그 길로 안내하도록 경유지를 넣어 줍니다.</p></header>
+<div id="warn"><p><b>빠진 터널이 있을 수 있습니다.</b> 개인이 공개 지도로 만든 무료 도구입니다. 출발 전에 내비 앱에서 경로를 꼭 확인하세요.</p><p id="inapp" hidden></p></div>
 <main>
 <section id="form">
 <div class="pt"><label for="from">출발지</label><div><input type="text" id="from" autocomplete="off" placeholder="아파트 이름 또는 도로명 주소"><button type="button" id="pf">지도에서</button></div><ul id="lf"></ul></div>
@@ -78,9 +85,11 @@ ol li::before{content:counter(v);counter-increment:v;flex:none;width:28px;height
 <section id="out"></section>
 </main>
 <section id="notes"><div>
-<div><h2>출발 전에 확인하세요</h2><p>카카오맵이 열리면 경유지가 모두 들어갔는지, 지도 위 길이 이 화면과 같은지 보세요. 실시간 교통에 따라 카카오맵이 다른 길을 고를 수 있습니다.</p><p>길을 벗어나면 다음 경유지까지 새로 찾으면서 터널로 안내할 수 있습니다. 옆자리에서 이 화면을 함께 봐 주면 좋습니다.</p></div>
+<div><h2>출발 전에 확인하세요</h2><p>내비 앱이 열리면 경유지가 모두 들어갔는지, 지도 위 길이 이 화면과 같은지 보세요. 실시간 교통에 따라 내비가 다른 길을 고를 수 있습니다.</p><p>길을 벗어나면 다음 경유지까지 새로 찾으면서 터널로 안내할 수 있습니다. 옆자리에서 이 화면을 함께 봐 주면 좋습니다.</p></div>
 <div><h2>계산 기준</h2><p>터널 위치와 길이는 2026년 12월판 공개 지도(OpenStreetMap 기반)에서 가져왔습니다. 새로 개통했거나 지도에 표시되지 않은 터널은 빠질 수 있습니다.</p><p>지하차도와 방음터널도 지도에 표시된 것은 터널과 똑같은 길이 기준으로 피합니다. 시간은 막히지 않을 때의 추정이고, 통행료·공사·눈길 통제는 반영하지 않습니다.</p></div>
 <div><h2>옛 고갯길 주의</h2><p>터널을 피하면 미시령옛길 같은 산길로 가는 경우가 많습니다. 길이 좁고 굽이가 많으며, 겨울에는 얼거나 통제될 수 있으니 출발 전에 도로 상황을 확인하세요.</p></div>
+<div id="tell" hidden><h2>알리기와 공유</h2><p>빠진 터널이나 이상한 길을 알려 주시면 고치는 데 도움이 됩니다. GitHub 로그인이 필요하고 글은 누구나 볼 수 있으니 집 주소는 적지 마세요.</p><div class="links"><a class="btn" id="bug" target="_blank" rel="noopener">잘못된 곳 알리기</a><button type="button" id="share">이 페이지 공유하기</button></div></div>
+<div><h2>입력한 주소</h2><p>출발지와 도착지는 지금 쓰는 브라우저에만 저장됩니다. 내비 버튼을 누르면 그 내비 앱으로 전달됩니다.</p></div>
 </div></section>
 <script>
 {
@@ -89,6 +98,8 @@ const LB=['가장 빠른 길','절충 길','터널 회피 길'];
 let S={from:{n:'서울역',x:126.9707,y:37.5547},to:{n:'강릉역',x:128.8994,y:37.7637},min:2000,nomw:false,allow:[],ban:[],v:0};
 // 처음부터 지나도 되는 터널(양방향). 판이 오를 때 새로 정한 것만 더해, 직접 지운 설정은 되살리지 않는다
 const OKAY=[[2,[6400,6403,6488,6489]],[3,[6487,6490]]]; // 사패산·수락산, 불암산
+// 공개 웹페이지에 처음 온 사람은 미리 허용한 터널 없이 시작한다
+if(/(^|\.)github\.io$|^localhost$/.test(location.hostname))S.v=4;
 try{const z=JSON.parse(localStorage.getItem('tunnel-v1'));if(z&&z.from&&z.to)S={...S,...z}}catch(e){}
 if(window.claude?.hot?.data?.from)S={...S,...window.claude.hot.data};
 for(const [v,t] of OKAY)if(S.v<v){S.allow=[...new Set([...S.allow,...t])];S.ban=S.ban.filter(z=>!t.includes(z));S.v=v}
@@ -114,7 +125,8 @@ load('roads.json',n=>{$('run').textContent='지도 자료를 받는 중 '+(n/1e6
 let wait=2;const got=l=>t=>{l(t);wait--;emd=null;prepC();for(const f of again)f()},again=[];
 const lost=w=>()=>{wait--;$('smsg').textContent=w+' 목록을 받지 못해 일부 검색이 되지 않습니다. 페이지를 새로 고쳐 주세요.'};
 load('places.json').then(got(t=>{places=prep(t)})).catch(lost('장소'));
-load('streets.json').then(got(t=>{roads=prep(t)})).catch(lost('도로명'));
+// 도로명 목록은 주소를 입력할 때만 받아 처음 받는 양을 줄인다
+let asked1=false;const needRoads=()=>{if(asked1)return;asked1=true;load('streets.json').then(got(t=>{roads=prep(t)})).catch(lost('도로명'))};for(const i of ['from','to'])for(const v of ['focus','input'])$(i).addEventListener(v,needRoads);
 // 고속도로 번호·이름과 IC·JC (지도 표시용이라 받지 못해도 길 찾기는 된다)
 load('signs.json').then(t=>{sg=JSON.parse(t);draw()}).catch(()=>{});
 W.onerror=()=>{$('msg').textContent='이 브라우저에서 계산 기능을 시작하지 못했습니다.'};
@@ -156,6 +168,8 @@ function find(q){
     if(s)o.push([s-p[4]*3-p.a.length*.4,{n:p[0],x:p[1],y:p[2],c:ctyN[p[3]]||''}])}
   // 3) 번호 없이 도로명 일부만 쳤을 때
   if(roads&&!ad&&j.length>1&&o.length<6)for(const p of roads)if(p.s.startsWith(j))o.push([20-p.s.length,{n:p[0],x:p[1],y:p[2],c:ctyN[p[3]]||''}]);
+  // 청사 위치가 자료에 없으면 그 시·군·구로
+  if(!o.length&&/[시군구]청$/.test(jn))return find(q.trim().replace(/청$/,'')).slice(0,3).map(z=>({...z,c:z.c+', 청사 위치가 없어 지역 중심'}));
   return o.sort((a,b)=>b[0]-a[0]).slice(0,12).map(z=>z[1]);
 }
 const settle={};
@@ -331,5 +345,9 @@ const up=e=>{const o=pt.get(e.pointerId);pt.delete(e.pointerId);if(o&&e.type==='
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 const ro=new ResizeObserver(()=>{const d=devicePixelRatio||1,o=w;w=cv.clientWidth;h=cv.clientHeight;cv.width=w*d;cv.height=h*d;if(!o||R)fit();else draw()});ro.observe(cv);
 const re=()=>{cols();draw()};new MutationObserver(re).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',re);document.fonts?.ready.then(draw);
+if(WEB){$('tell').hidden=false;const U='https://oneifish76-creator.github.io/tunnel-free-route/';
+  $('bug').href='https://github.com/oneifish76-creator/tunnel-free-route/issues/new?title='+encodeURIComponent('잘못된 곳: ')+'&body='+encodeURIComponent('무엇이 잘못됐나요? (예: 빠진 터널, 이상한 길, 앱이 안 열림)\n\n어디인가요? (도로 이름이나 터널 이름. 집 주소는 적지 마세요)\n\n쓰신 내비 앱과 휴대폰:\n');
+  $('share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'해피 길찾기',text:'긴 터널을 피하는 길찾기',url:U});else{await navigator.clipboard.writeText(U);$('share').textContent='주소를 복사했습니다'}}catch(e){if(e.name!=='AbortError')$('share').textContent='주소창의 주소를 복사해 주세요'}};
+  const ua=navigator.userAgent;if(/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|DaumApps/i.test(ua)){$('inapp').hidden=false;$('inapp').innerHTML=/KAKAOTALK/i.test(ua)?`카카오톡 안에서는 내비 앱이 열리지 않을 수 있습니다. <a href="kakaotalk://web/openExternal?url=${encodeURIComponent(U)}">기본 브라우저로 열기</a>`:'앱 안의 브라우저에서는 내비 앱이 열리지 않을 수 있습니다. 메뉴에서 다른 브라우저로 열기를 눌러 주세요.'}}
 }
 </script></body></html>
