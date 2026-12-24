@@ -201,8 +201,10 @@ const kakao=l=>'https://map.kakao.com/link/by/car/'+l.map(p=>`${nm(p.n)},${f5(p.
 const WEB=/(^|\.)github\.io$|^localhost$/.test(location.hostname),AND=/Android/i.test(navigator.userAgent);
 const napp=l=>{const a=l[0],b=l[l.length-1],q=`route/car?slat=${f5(a.y)}&slng=${f5(a.x)}&sname=${nm(a.n)}`+l.slice(1,-1).map((p,i)=>`&v${i+1}lat=${f5(p.y)}&v${i+1}lng=${f5(p.x)}&v${i+1}name=${nm(p.n)}`).join('')+`&dlat=${f5(b.y)}&dlng=${f5(b.x)}&dname=${nm(b.n)}&appname=${encodeURIComponent(location.hostname)}`;
   return AND?`intent://${q}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;end`:'nmap://'+q};
-// 티맵은 공식 문서가 없어 안드로이드(goal*)와 아이폰(rGo*)에서 알려진 이름을 함께 보낸다
-const tapp=l=>{const b=l[l.length-1],n=nm(b.n),x=f5(b.x),y=f5(b.y);return`tmap://route?goalname=${n}&goalx=${x}&goaly=${y}&rGoName=${n}&rGoX=${x}&rGoY=${y}`+l.slice(1,-1).map((p,i)=>`&rV${i+1}Name=${nm(p.n)}&rV${i+1}X=${f5(p.x)}&rV${i+1}Y=${f5(p.y)}`).join('')};
+// 티맵: 안드로이드는 티맵 연동 SDK 1.75가 앱에 넘기는 것과 같은 형식(경유지는 vialist에 JSON), 아이폰은 SDK 항목 이름(rGo*, rV*)을 쓴다
+const tapp=l=>{const b=l[l.length-1],n=nm(b.n),x=f5(b.x),y=f5(b.y),v=l.slice(1,-1);
+  if(!AND)return`tmap://route?rGoName=${n}&rGoX=${x}&rGoY=${y}`+v.map((p,i)=>`&rV${i+1}Name=${nm(p.n)}&rV${i+1}X=${f5(p.x)}&rV${i+1}Y=${f5(p.y)}`).join('');
+  return`tmap://route?referrer=com.skt.Tmap&goalx=${x}&goaly=${y}&goalname=${n}`+(v.length?'&vialist='+encodeURIComponent(JSON.stringify(v.map(p=>({pkey:'',poiId:'',navSeq:'',poiName:p.n,navX:f5(p.x),navY:f5(p.y),centerX:f5(p.x),centerY:f5(p.y),address:'',rpFlag:0})))):'')};
 // 네이버지도 웹 주소: 출발/도착/경유:경유/car
 const nv=p=>`${f5(p.x)},${f5(p.y)},${nm(p.n)},,`;
 const naver=l=>`https://map.naver.com/p/directions/${nv(l[0])}/${nv(l[l.length-1])}/${l.slice(1,-1).map(nv).join(':')||'-'}/car`;
@@ -239,7 +241,7 @@ function out(){
   if(r.viaFail)h+=`<p class="bad">이 길은 경유지로 고정하지 못했습니다. 다른 길을 고르세요.</p>`;
   else if(r.vias.length)h+=`<p class="note">경유지 ${r.vias.length}개를 넣고 사이를 가장 빠른 길로만 달리는 조건으로 다시 계산해 보니 ${r.check.tunnels.length<=left.length?'피할 터널이 '+(left.length?'늘지 않았습니다.':'없었습니다.'):'피할 터널이 '+r.check.tunnels.length+'개 나왔습니다. 지도에서 꼭 확인하세요.'}</p><h2>경유지</h2><ol>${r.vias.map(v=>`<li><span>${esc(v.road||'이름 없는 도로')}<small>${esc(near(v))} 부근</small></span><button type="button" data-xy="${f5(v.y)}, ${f5(v.x)}">좌표 복사</button></li>`).join('')}</ol>`;
   const sq=i=>L.length>1?' '+(i+1)+'구간':'';
-  if(WEB)h+=`<h2>다른 내비로 열기</h2><div class="links">${L.map((l,i)=>`<div class="half"><a class="btn" href="${esc(napp(l))}">네이버지도${sq(i)}</a><a class="btn" href="${esc(tapp(l))}">티맵${sq(i)}</a></div>`).join('')}</div><p class="note">휴대폰에 앱이 있어야 열립니다.${r.vias.length?` 열리면 경유지 ${r.vias.length}개가 들어갔는지 꼭 보세요. 티맵은 공식으로 확인된 방식이 아니어서 경유지가 빠질 수 있고, 빠지면 터널로 안내할 수 있습니다.`:''}</p>`;
+  if(WEB)h+=`<h2>다른 내비로 열기</h2><div class="links">${L.map((l,i)=>`<div class="half"><a class="btn" href="${esc(napp(l))}">네이버지도${sq(i)}</a><a class="btn" href="${esc(tapp(l))}">티맵${sq(i)}</a></div>`).join('')}</div><p class="note">휴대폰에 앱이 있어야 열립니다.${r.vias.length?` 열리면 경유지 ${r.vias.length}개가 들어갔는지 꼭 보세요. 빠지면 터널로 안내할 수 있습니다.`:''}</p>`+(r.vias.length?`<details><summary>티맵에 경유지가 안 들어갈 때: 한 구간씩 안내</summary><p class="note">경유지를 도착지로 삼아 차례로 안내받습니다. 한 곳에 가까워지면 옆자리에서 다음 버튼을 눌러 주세요.</p><div class="links">${L.flatMap((l,i)=>l.slice(1)).map((p,i)=>`<a class="btn" href="${esc(tapp([p,p]))}">티맵 ${i+1}. ${esc(p.n)}까지</a>`).join('')}</div></details>`:'');
   else h+=`<h2>네이버지도로 열기 (시험용)</h2><div class="links">${L.map((l,i)=>`<a class="btn" target="_blank" rel="noopener" href="${esc(naver(l))}">네이버지도 웹${L.length>1?' '+(i+1)+'구간':''}</a>`).join('')}</div><p class="note">${r.vias.length?`열리면 경유지 ${r.vias.length}개가 들어갔는지 꼭 보세요. 빠졌다면 터널로 안내할 수 있으니 카카오맵을 쓰세요.`:'출발지와 도착지가 맞는지 확인하세요.'} 티맵은 경유지까지 넘겨주는 웹 주소가 없어 여기서 열 수 없습니다.</p>`;
   const T=items.filter(t=>!t.av),V=items.filter(t=>t.av),big=T.filter(t=>t.banned||t.len>=200||t.id===hl||S.ban.includes(t.id)),sm=T.filter(t=>!big.includes(t));
   let tl=`<h2 id="tl">터널·지하차도 고르기</h2><p class="note">번호는 지도와 같습니다. 이름을 누르면 지도에서 보여 주고, 지도의 번호를 눌러도 고를 수 있습니다.</p>`;
