@@ -81,7 +81,7 @@ ol li::before{content:counter(v);counter-increment:v;flex:none;width:28px;height
 <button type="button" class="go" id="run" disabled>지도 자료를 받는 중</button>
 <p id="msg" role="status"></p>
 </section>
-<section id="mapbox"><canvas id="map" aria-label="경로 지도"></canvas><div id="edb" hidden><button type="button" id="edo">경유지 고치기</button><div id="edp" hidden><p id="edt" role="status"></p><div><button type="button" id="edd" hidden>지우기</button><button type="button" id="edr">처음대로</button><button type="button" id="edx">마치기</button></div></div></div><p id="hint"></p><div id="zoom"><button type="button" id="zi" aria-label="확대">+</button><button type="button" id="zo" aria-label="축소">−</button><button type="button" id="zf" aria-label="경로 전체 보기">⤢</button></div><div id="tip" hidden></div><p id="att">© OpenStreetMap contributors, Overture Maps, ESA WorldCover</p></section>
+<section id="mapbox"><canvas id="map" aria-label="경로 지도"></canvas><div id="edb" hidden><button type="button" id="edo">경유지 고치기</button><div id="edp" hidden><p id="edt" role="status"></p><div><button type="button" id="edz" hidden>크게 보기</button><button type="button" id="edd" hidden>지우기</button><button type="button" id="edr">처음대로</button><button type="button" id="edx">마치기</button></div></div></div><p id="hint"></p><div id="zoom"><button type="button" id="zi" aria-label="확대">+</button><button type="button" id="zo" aria-label="축소">−</button><button type="button" id="zf" aria-label="경로 전체 보기">⤢</button></div><div id="tip" hidden></div><p id="att">© OpenStreetMap contributors, Overture Maps, ESA WorldCover</p></section>
 <section id="out"></section>
 </main>
 <section id="notes"><div>
@@ -121,7 +121,7 @@ const PROV={강원특별자치도:'강원',전북특별자치도:'전북',제주
 const prepC=()=>{ctyK=ctyN.map(key)};
 /* 자료 받기 */
 async function load(url,cb){const r=await fetch(url);if(!r.ok)throw Error(r.status);const rd=r.body.getReader(),c=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;c.push(value);n+=value.length;cb&&cb(n)}return new Blob(c).text()}
-load('roads.json',n=>{$('run').textContent='지도 자료를 받는 중 '+(n/1e6).toFixed(1)+' / 약 7MB'}).then(t=>{$('run').textContent='도로망을 준비하는 중';W.postMessage({type:'load',text:t})}).catch(()=>{$('msg').textContent='지도 자료를 받지 못했습니다. 페이지를 새로 고쳐 주세요.'});
+load('roads.json',n=>{$('run').textContent='지도 자료를 받는 중 '+(n/1e6).toFixed(1)+' / 약 8MB'}).then(t=>{$('run').textContent='도로망을 준비하는 중';W.postMessage({type:'load',text:t})}).catch(()=>{$('msg').textContent='지도 자료를 받지 못했습니다. 페이지를 새로 고쳐 주세요.'});
 let wait=2;const got=l=>t=>{l(t);wait--;emd=null;prepC();for(const f of again)f()},again=[];
 const lost=w=>()=>{wait--;$('smsg').textContent=w+' 목록을 받지 못해 일부 검색이 되지 않습니다. 페이지를 새로 고쳐 주세요.'};
 load('places.json').then(got(t=>{places=prep(t)})).catch(lost('장소'));
@@ -130,7 +130,7 @@ let asked1=false;const needRoads=()=>{if(asked1)return;asked1=true;load('streets
 // 고속도로 번호·이름과 IC·JC (지도 표시용이라 받지 못해도 길 찾기는 된다)
 load('signs.json').then(t=>{sg=JSON.parse(t);draw()}).catch(()=>{});
 // 산(숲)·강·호수: 좌표는 1만분의 1도 단위의 차이값
-let tr=null;load('terrain.json').then(t=>{const d=JSON.parse(t),add=(p,a,c)=>{let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];i?p.lineTo(x/1e4*KX,-y/1e4):p.moveTo(x/1e4*KX,-y/1e4)}if(c)p.closePath()},area=l=>{const p=new Path2D();for(const g of l)for(const q of g)add(p,q,1);return p};
+let tr=null;load('terrain.json').then(t=>{const d=JSON.parse(t),add=(p,a,c)=>{let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];i?p.lineTo(x/1e4*KX-OX,OY-y/1e4):p.moveTo(x/1e4*KX-OX,OY-y/1e4)}if(c)p.closePath()},area=l=>{const p=new Path2D();for(const g of l)for(const q of g)add(p,q,1);return p};
   const v=[0,1,2].map(()=>new Path2D());for(const [k,a] of d.r)add(v[k],a);tr={f:area(d.f),w:area(d.w),r:v,rl:d.rl,l:d.l,p:d.p};draw()}).catch(()=>{});
 W.onerror=()=>{$('msg').textContent='이 브라우저에서 계산 기능을 시작하지 못했습니다.'};
 W.onmessage=e=>{const d=e.data;if(d.type==='custom')return edGot(d);
@@ -243,7 +243,7 @@ function focusT(id,zoomTo){hl=id;const t=items.find(z=>z.id===id);document.query
   tip();draw()}
 function tip(){const t=items.find(z=>z.id===hl);$('tip').hidden=!t;if(t)$('tip').innerHTML=`<p><b>${t.no}. ${esc(t.label)}</b> ${km(t.len)}<small>${esc(t.spot)}${t.av?', 지금은 이 터널을 피해서 갑니다':''}</small></p>${choose(t)}<button type="button" id="tipx" aria-label="닫기">✕</button>`}
 $('tip').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='tipx')focusT(0);else setT(+b.dataset.t,b.dataset.b==='1')};
-const vlist=r=>r.vias.length?`<h2>경유지</h2><p class="note">지도의 '경유지 고치기'를 누르면 번호를 끌어 옮기거나 새로 넣을 수 있습니다.</p><ol>${r.vias.map((v,i)=>`<li><span>${esc(v.road||'이름 없는 도로')}<small>${esc(near(v))} 부근${v.clear<25?', 옆 도로와 가까워 내비가 다른 길로 잡을 수 있음':''}</small></span><button type="button" data-xy="${f5(v.y)}, ${f5(v.x)}">좌표 복사</button><button type="button" data-dv="${i}" aria-label="${i+1}번 경유지 지우기">지우기</button></li>`).join('')}</ol>`:'';
+const vlist=r=>r.vias.length?`<h2>경유지</h2><p class="note">지도의 '경유지 고치기'를 누르면 번호를 끌어 옮기거나 새로 넣을 수 있습니다.</p><ol>${r.vias.map((v,i)=>`<li><span>${esc(v.road||'이름 없는 도로')}<small>${esc(near(v))} 부근${v.clear>0&&v.clear<25?', 옆 도로와 가까워 내비가 다른 길로 잡을 수 있음':''}</small></span><button type="button" data-xy="${f5(v.y)}, ${f5(v.x)}">좌표 복사</button><button type="button" data-dv="${i}" aria-label="${i+1}번 경유지 지우기">지우기</button></li>`).join('')}</ol>`:'';
 function out(){
   $('edb').hidden=!R;
   if(!R){$('out').innerHTML='';items=[];hl=0;tip();return}
@@ -281,20 +281,22 @@ $('out').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   else if(b.dataset.t)setT(+b.dataset.t,b.dataset.b==='1')};
 
 /* 지도: x=경도*cos(36.5), y=위도 */
-const KX=.804,cv=$('map'),cx=cv.getContext('2d');let paths=[],landP=null,w=0,h=0,raf=0;
-function build(){landP=new Path2D();for(const a of land){for(let i=0;i<a.length;i+=2)i?landP.lineTo(a[i]*KX,-a[i+1]):landP.moveTo(a[0]*KX,-a[1]);landP.closePath()}
-  paths=base.map(a=>{const p=new Path2D();for(let i=0;i<a.length;){const n=a[i++];for(let j=0;j<n;j++,i+=2)j?p.lineTo(a[i]*KX,-a[i+1]):p.moveTo(a[i]*KX,-a[i+1])}return p});base=null;draw()}
+const KX=.804,OX=127.5*KX,OY=36,cv=$('map'),cx=cv.getContext('2d');let paths=[],landP=null,w=0,h=0,raf=0;
+function build(){landP=new Path2D();for(const a of land){for(let i=0;i<a.length;i+=2)i?landP.lineTo(a[i]*KX-OX,OY-a[i+1]):landP.moveTo(a[0]*KX-OX,OY-a[1]);landP.closePath()}
+  paths=base.map(a=>{const p=new Path2D();for(let i=0;i<a.length;){const n=a[i++];for(let j=0;j<n;j++,i+=2)j?p.lineTo(a[i]*KX-OX,OY-a[i+1]):p.moveTo(a[i]*KX-OX,OY-a[i+1])}return p});base=null;draw()}
 const css=v=>{const s=document.createElement('i');s.style.color=`var(${v})`;document.body.append(s);const c=getComputedStyle(s).color;s.remove();return c};
 let sg=null,sgKey='',near2=[];let C={};const cols=()=>{for(const k of ['sea','land','r0','r1','go','tun','ink','bg','dim','line','hw','wood','water','wtx','mtx'])C[k]=css('--'+k)};cols();
 const px=(x,y)=>[(x-view.x)*KX*view.k+w/2,(view.y-y)*view.k+h/2],ll=(a,b)=>[view.x+(a-w/2)/view.k/KX,view.y-(b-h/2)/view.k];
-function draw(){if(!raf)raf=requestAnimationFrame(paint)}
+const DZ=12000;function draw(){if(!raf)raf=requestAnimationFrame(paint)}
 const CITY=[['서울',126.98,37.57],['부산',129.06,35.16],['대구',128.6,35.87],['대전',127.38,36.35],['광주',126.88,35.16],['울산',129.31,35.54],['강릉',128.88,37.75],['속초',128.59,38.2],['춘천',127.73,37.88],['원주',127.92,37.34],['전주',127.13,35.82],['여수',127.66,34.76],['목포',126.41,34.81],['포항',129.36,36.03],['안동',128.73,36.57],['진주',128.1,35.18],['청주',127.49,36.64],['충주',127.93,36.98],['태백',128.99,37.16],['제주',126.53,33.5],['인천',126.66,37.46],['천안',127.15,36.81],['서산',126.45,36.78],['보령',126.61,36.33],['김천',128.11,36.14]];
 function label(t,x,y,b){cx.font=(b?'800 15px':'600 14px')+' "Gothic A1",sans-serif';cx.lineWidth=4;cx.strokeStyle=C.bg;cx.fillStyle=C.ink;cx.lineJoin='round';cx.strokeText(t,x,y);cx.fillText(t,x,y)}
 function trace(l,a,b){cx.beginPath();for(let i=a;i<=b;i++){const [x,y]=px(l[i][0],l[i][1]);i===a?cx.moveTo(x,y):cx.lineTo(x,y)}}
 function paint(){raf=0;const d=devicePixelRatio||1;cx.setTransform(d,0,0,d,0,0);cx.fillStyle=C.sea;cx.fillRect(0,0,w,h);
-  if(landP){cx.save();cx.translate(w/2-view.x*KX*view.k,h/2+view.y*view.k);cx.scale(view.k,view.k);cx.fillStyle=C.land;cx.fill(landP);cx.lineJoin='round';
-    if(tr){cx.fillStyle=C.wood;cx.fill(tr.f,'evenodd');cx.fillStyle=C.water;cx.fill(tr.w,'evenodd');cx.strokeStyle=C.water;cx.lineCap='round';[1,view.k>260,view.k>800].forEach((on,i)=>{if(!on)return;cx.lineWidth=[2.6,1.7,1.2][i]*(view.k>900?1.6:1)/view.k;cx.stroke(tr.r[i])});cx.lineCap='butt'}
-    const sh=[view.k>350,view.k>130,true];[2,1,0].forEach(i=>{if(!sh[2-i])return;cx.strokeStyle=i?C.r1:C.r0;cx.lineWidth=(i===0?1.8:i===1?1.2:.9)*(view.k>900?2:1)/view.k;cx.stroke(paths[i])});cx.restore()}
+  const near3=view.k>=DZ&&WEB?tilesIn():null,full=near3&&near3.every(t=>t.p||t.no)&&near3.some(t=>t.p);
+  if(landP){cx.save();cx.translate(w/2-(view.x*KX-OX)*view.k,h/2+(view.y-OY)*view.k);cx.scale(view.k,view.k);cx.fillStyle=C.land;cx.fill(landP);cx.lineJoin='round';
+    if(tr&&!full){cx.fillStyle=C.wood;cx.fill(tr.f,'evenodd');cx.fillStyle=C.water;cx.fill(tr.w,'evenodd');cx.strokeStyle=C.water;cx.lineCap='round';[1,view.k>260,view.k>800].forEach((on,i)=>{if(!on)return;cx.lineWidth=[2.6,1.7,1.2][i]*(view.k>900?1.6:1)/view.k;cx.stroke(tr.r[i])});cx.lineCap='butt'}
+    if(!full){const sh=[view.k>350,view.k>130,true];[2,1,0].forEach(i=>{if(!sh[2-i])return;cx.strokeStyle=i?C.r1:C.r0;cx.lineWidth=(i===0?1.8:i===1?1.2:.9)*(view.k>900?2:1)/view.k;cx.stroke(paths[i])})}cx.restore()}
+  if(near3)detail(near3);
   if(R){cx.lineCap='round';cx.lineJoin='round';R.routes.forEach((r,i)=>{if(i===sel)return;trace(r.line,0,r.line.length-1);cx.strokeStyle=C.dim;cx.globalAlpha=.55;cx.lineWidth=4;cx.stroke();cx.globalAlpha=1});
     const r=R.routes[sel];trace(r.line,0,r.line.length-1);cx.strokeStyle=C.bg;cx.lineWidth=9;cx.stroke();cx.strokeStyle=C.go;cx.lineWidth=5.5;cx.stroke();
     cx.lineCap='butt';for(const t of r.tunnels){trace(r.line,t.i0,t.i1);cx.strokeStyle=t.banned?C.tun:C.ink;cx.lineWidth=t.banned?8:5.5;cx.stroke()}}
@@ -317,7 +319,7 @@ function tags(){hits=[];box=[];free=(x,y,W,H)=>x>2&&y>2&&x+W<w-2&&y+H<h-2&&!(x+W
       for(const [i,j] of [[10,-28],[10,8],[-W-10,-28],[-W-10,8],[-W/2,-36],[-W/2,16],[16,-52],[16,32],[-W-16,-52],[-W-16,32]])if(free(a+i,b+j,W,H)){p=[a+i,b+j];break}
       if(!p)continue;box.push([p[0]-1,p[1]-1,W+2,H+2]);cx.beginPath();cx.moveTo(a,b);cx.lineTo(p[0]+(p[0]>a?0:p[0]+W<a?W:W/2),p[1]+H/2);cx.strokeStyle=on?'#ffcf24':bg;cx.lineWidth=1.5;cx.stroke();
       cx.beginPath();cx.roundRect?cx.roundRect(p[0],p[1],W,H,4):cx.rect(p[0],p[1],W,H);cx.fillStyle=on?'#ffcf24':bg;cx.fill();cx.fillStyle=on?'#10192b':fg;cx.fillText(s,p[0]+6,p[1]+15.5);hits.push([p[0],p[1],W,H,t.id]);break}}
-  signs();terrain();cx.textAlign='center'}
+  signs();if(view.k>=DZ&&WEB)street();terrain();cx.textAlign='center'}
 // 산·강·호수 이름은 다른 표시와 겹치지 않는 자리에만
 function terrain(){if(!tr)return;const k=view.k,F=' "Gothic A1",sans-serif',put=[];cx.lineJoin='round';cx.lineWidth=3.5;cx.strokeStyle=C.bg;
   const txt=(t,a,b,c,f,dx)=>{cx.font=f;const W=cx.measureText(t).width,x=dx?a+dx:a-W/2;if(!free(x-3,b-9,W+6,18))return false;box.push([x-3,b-9,W+6,18]);cx.strokeText(t,x,b+4.5);cx.fillStyle=c;cx.fillText(t,x,b+4.5);return true};
@@ -345,35 +347,68 @@ function signs(){if(!sg)return;onRoute();const k=view.k,F=' "Gothic A1",sans-ser
   // IC·JC: 멀리서는 고른 길의 것만, 확대하면 JC, IC, 일반도로 나들목 순으로
   for(const [L,m] of [[near2[1],[1500,450,300]],[near2[2],[9000,6000,6000]]])for(const [t,X,Y,c] of L){if(k<m[c])continue;const [a,b]=px(X,Y);if(!on(a,b))continue;cx.font=(c===2?'700':'600')+' 12px'+F;const W=cx.measureText(t).width;
     for(const [i,j] of [[7,-8],[-W-7,-8],[-W/2,-24],[-W/2,8]])if(free(a+i-2,b+j,W+4,16)){const dot=free(a-4,b-4,8,8);box.push([a+i-2,b+j,W+4,16],[a-4,b-4,8,8]);cx.beginPath();if(dot){if(c===2)cx.rect(a-3.5,b-3.5,7,7);else cx.arc(a,b,3.5,0,7);cx.fillStyle=C.bg;cx.fill();cx.strokeStyle=C.hw;cx.lineWidth=2;cx.stroke()}halo(t,a+i,b+j+12.5,C.ink);break}}}
+/* 크게 볼 때만 받는 상세 지도: 0.1도 칸마다 골목길·진입로까지 (좌표 단위 0.00001도) */
+const tiles=new Map(),WD=[9,8,8,7,6,4,2.5];
+function tile(x,y){const id=x+'_'+y;let t=tiles.get(id);if(t){tiles.delete(id);tiles.set(id,t);return t}
+  t={x,y};tiles.set(id,t);if(tiles.size>30)tiles.delete(tiles.keys().next().value);
+  t.go=fetch('d/'+id+'.bin').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)unpack(t,new Uint8Array(b));else t.no=true;draw();return t}).catch(()=>{tiles.delete(id);return t});return t}
+function tilesIn(){const a=ll(0,h),b=ll(w,0),o=[];for(let x=Math.floor(a[0]*10);x<=Math.floor(b[0]*10);x++)for(let y=Math.floor(a[1]*10);y<=Math.floor(b[1]*10);y++)if(o.length<24)o.push(tile(x,y));return o}
+function unpack(t,b){let i=0;const u=()=>{let v=0,m=1,c;do{c=b[i++];v+=(c&127)*m;m*=128}while(c>127);return v},z=()=>{const v=u();return v%2?-(v+1)/2:v/2};
+  const n=u(),N=new TextDecoder().decode(b.subarray(i,i+n)).split('\n');i+=n;t.p={};t.s=[];t.w=new Path2D();
+  const pts=(p,c)=>{const n=u(),a=c?null:new Float32Array(n*2);let x=0,y=0;for(let j=0;j<n;j++){x+=z();y+=z();j?p.lineTo(x*KX,-y):p.moveTo(x*KX,-y);if(a){a[j*2]=x;a[j*2+1]=y}}if(c)p.closePath();return a};
+  for(let c=u();c;c--){const f=b[i++],m=u(),k=(f&7)+(f&8?10:0)+(f&32?100:0),a=pts(t.p[k]=t.p[k]||new Path2D());let l=0;for(let j=2;j<a.length;j+=2)l+=Math.hypot((a[j]-a[j-2])*KX,a[j+1]-a[j-1]);t.s.push({f,n:N[m],a,l})}
+  for(let c=u();c;c--)pts(t.w,1)}
+function detail(T){const s=view.k/1e5,L=T.filter(t=>t.p);cx.lineCap=cx.lineJoin='round';
+  const on=(t,f)=>{const [a,b]=px(t.x/10,t.y/10);cx.save();cx.translate(a,b);cx.scale(s,s);f();cx.restore()};
+  for(const t of L)on(t,()=>{cx.fillStyle=C.water;cx.fill(t.w,'evenodd')});
+  for(const tn of [100,0])for(let c=6;c>=0;c--)for(const lk of [10,0])for(const pass of [1,0])for(const t of L){const p=t.p[c+lk+tn];if(!p)continue;const W=Math.max(c>4?1:lk?1.8:2.6-c*.2,(lk?5:WD[c])*view.k/111320);
+    on(t,()=>{if(tn)cx.setLineDash([9/s,7/s]);cx.strokeStyle=pass?C.land:c>4?C.r1:C.r0;cx.lineWidth=(W+(pass?2.5:0))/s;cx.globalAlpha=c===6?.7:1;cx.stroke(p)})}
+  // 일방통행 방향
+  if(view.k>=30000){cx.strokeStyle=C.bg;cx.lineWidth=1.8;for(const t of L)for(const g of t.s){if(!(g.f&16)||(g.f&7)>4||g.l*s<34)continue;const a=g.a;let d=Math.min(55,g.l*s/2);for(let j=2;j<a.length;j+=2){const x0=a[j-2],y0=a[j-1],dx=(a[j]-x0)*KX,dy=a[j+1]-y0,q=Math.hypot(dx,dy)*s;while(d<=q){const r=d/q,[X,Y]=px(t.x/10+(x0+(a[j]-x0)*r)/1e5,t.y/10+(y0+dy*r)/1e5);if(X>0&&Y>0&&X<w&&Y<h){const e=Math.hypot(dx,dy),ux=dx/e*4,uy=-dy/e*4;cx.beginPath();cx.moveTo(X-ux-uy,Y-uy+ux);cx.lineTo(X+ux,Y+uy);cx.lineTo(X-ux+uy,Y-uy-ux);cx.stroke()}d+=110}d-=q}}}
+  cx.lineCap='butt'}
+// 도로 이름과 가까운 장소 이름
+function street(){const s=view.k/1e5,F=' "Gothic A1",sans-serif',put=[],Q=[];
+  for(const t of tilesIn())if(t.s)for(const g of t.s){if(!g.n||(g.f&7)>(view.k<35000?3:6)||g.l*s<46)continue;const j=(g.a.length>>2)*2,[a,b]=px(t.x/10+g.a[j]/1e5,t.y/10+g.a[j+1]/1e5);if(a>10&&b>10&&a<w-10&&b<h-10)Q.push([(g.f&7)*400-g.l*s,g.n,a,b])}
+  Q.sort((a,b)=>a[0]-b[0]);let n=0;for(const [,t,a,b] of Q){if(n>=(w<600?12:24))break;if(put.some(z=>z[0]===t&&Math.hypot(z[1]-a,z[2]-b)<240))continue;cx.font='600 12px'+F;const W=cx.measureText(t).width;if(!free(a-W/2-2,b-9,W+4,18))continue;box.push([a-W/2-2,b-9,W+4,18]);halo(t,a-W/2,b+4.5,C.ink);put.push([t,a,b]);n++}
+  if(view.k>=30000&&places){const a=ll(0,h),b=ll(w,0),V=places.filter(p=>p[4]>1&&p[1]>a[0]&&p[1]<b[0]&&p[2]>a[1]&&p[2]<b[1]).sort((p,q)=>p[4]-q[4]);n=0;
+    for(const p of V){if(n>=(w<600?8:16))break;const [x,y]=px(p[1],p[2]);cx.font='600 12px'+F;const W=cx.measureText(p[0]).width;if(!free(x-5,y-9,W+16,18))continue;box.push([x-5,y-9,W+16,18]);cx.beginPath();cx.arc(x,y,3,0,7);cx.fillStyle=C.mtx;cx.fill();halo(p[0],x+7,y+4.5,C.mtx);n++}}}
+// 직접 찍은 경유지 둘레 25m 안에 나란히 가는 다른 길이 있는지
+function besides(t,v){const X=(v.x-t.x/10)*1e5,Y=(v.y-t.y/10)*1e5,H=[];for(const g of t.s){let m=null;const a=g.a;for(let j=2;j<a.length;j+=2){const dx=(a[j]-a[j-2])*KX,dy=a[j+1]-a[j-1],L=dx*dx+dy*dy;if(!L)continue;const px0=(X-a[j-2])*KX,py0=Y-a[j-1],r=Math.max(0,Math.min(1,(px0*dx+py0*dy)/L)),ex=px0-dx*r,ey=py0-dy*r,d=Math.hypot(ex,ey)*1.113;if(!m||d<m.d)m={d,ux:dx/Math.sqrt(L),uy:dy/Math.sqrt(L),ex,ey,f:g.f}}if(m&&m.d<28)H.push(m)}
+  H.sort((a,b)=>a.d-b.d);const o=H.find(z=>(z.f&7)<5)||H[0];if(!o)return false;
+  return H.some(z=>{if(z===o||z.d<6)return false;const c=z.ux*o.ux+z.uy*o.uy,side=Math.abs(z.ex*o.ux+z.ey*o.uy)*1.113/z.d;if(Math.abs(c)<.8||side>.5)return false;return!(c<0&&z.f&16&&o.f&16&&!(z.f&8))})}
 function halo(t,x,y,c){cx.lineJoin='round';cx.lineWidth=3.5;cx.strokeStyle=C.bg;cx.strokeText(t,x,y);cx.fillStyle=c;cx.fillText(t,x,y)}
 const hitT=(x,y)=>{for(const b of hits)if(x>=b[0]-4&&x<=b[0]+b[2]+4&&y>=b[1]-6&&y<=b[1]+b[3]+6)return b[4];let m=20,id=0;for(const t of items)for(let i=t.i0;i<=t.i1;i++){const [a,b]=px(t.line[i][0],t.line[i][1]),q=Math.hypot(a-x,b-y);if(q<m){m=q;id=t.id}}return id};
 function fit(){const l=R?R.routes.flatMap(r=>r.line):[S.from,S.to].filter(Boolean).map(p=>[p.x,p.y]);if(!l.length)return draw();let a=1e9,b=-1e9,c=1e9,e=-1e9;for(const [x,y] of l){a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);e=Math.max(e,y)}
   view={x:(a+b)/2,y:(c+e)/2,k:Math.min(20000,(w-90)/((b-a)*KX||.01),(h-110)/((e-c)||.01))};draw()}
-function zoom(f,a=w/2,b=h/2){const p=ll(a,b);view.k=Math.min(40000,Math.max(40,view.k*f));const q=ll(a,b);view.x+=p[0]-q[0];view.y+=p[1]-q[1];draw()}
+function zoom(f,a=w/2,b=h/2){const p=ll(a,b);view.k=Math.min(WEB?200000:40000,Math.max(40,view.k*f));const q=ll(a,b);view.x+=p[0]-q[0];view.y+=p[1]-q[1];draw()}
 $('zi').onclick=()=>zoom(1.7);$('zo').onclick=()=>zoom(1/1.7);$('zf').onclick=fit;
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
 /* 경유지 직접 고치기 */
 let ed=false,edV=null,edS=-1,edBase=0,edDrag=-1,edId=0,edOff=[0,0],edWait=false;
 function curV(){return ed&&edV?edV:R.routes[sel].vias}
-function edSay(t){const n=edV?edV.length:0;$('edo').hidden=ed;$('edp').hidden=!ed;$('edt').textContent=t||(edWait?'길을 다시 찾는 중입니다.':edS>=0?`${edS+1}번을 골랐습니다. 끌어서 옮기거나 지울 수 있습니다.`:n?'번호를 끌어 옮기세요. 길 위의 빈 곳을 누르면 경유지가 더해집니다.':'경유지를 넣을 도로를 지도에서 누르세요.');$('edd').hidden=!(edS>=0);$('edd').textContent=`${edS+1}번 지우기`;$('edr').hidden=!(R&&R.routes[sel]?.mode===3)}
+function edSay(t){const n=edV?edV.length:0;$('edo').hidden=ed;$('edp').hidden=!ed;$('edt').textContent=t||(edWait?'길을 다시 찾는 중입니다.':edS>=0?`${edS+1}번을 골랐습니다. 끌어서 옮기거나 지울 수 있습니다.`:n?'번호를 끌어 옮기세요. 길 위의 빈 곳을 누르면 경유지가 더해집니다.':'경유지를 넣을 도로를 지도에서 누르세요.');$('edz').hidden=!(edS>=0)||view.k>=30000;$('edd').hidden=!(edS>=0);$('edd').textContent=`${edS+1}번 지우기`;$('edr').hidden=!(R&&R.routes[sel]?.mode===3)}
 function edStart(){if(!R)return;pick=null;hint();focusT(0);ed=true;edS=-1;edWait=false;if(R.routes[sel].mode!==3)edBase=sel;edV=R.routes[sel].vias.map(v=>({...v}));edSay();draw()}
 function edEnd(){if(!ed)return;ed=false;edV=null;edS=edDrag=-1;edId++;edWait=false;edSay();draw()}
 function edAsk(){edWait=true;edSay();W.postMessage({type:'custom',id:++edId,o:{from:[S.from.x,S.from.y],to:[S.to.x,S.to.y],vias:edV,min:R.min,allow:S.allow,ban:S.ban}})}
 function edGot(d){if(d.id!==edId||!R||!ed)return;edWait=false;if(d.error){edV=R.routes[sel].vias.map(v=>({...v}));edS=-1;edSay(d.error+' 바꾸기 전으로 되돌렸습니다.');draw();return}
   R.routes=R.routes.filter(r=>r.mode!==3);R.routes.push(d.route);sel=R.routes.length-1;edV=d.route.vias.map(v=>({...v}));if(edS>=edV.length)edS=-1;out();
-  const b=d.route.tunnels.filter(t=>t.banned).length,f=edS>=0&&edV[edS].clear<25;edSay(b?`이 길은 피할 터널 ${b}개를 지납니다. 경유지를 더 옮겨 보세요.`:f?`${edS+1}번은 옆 도로와 가깝습니다. 내비가 옆길로 잡을 수 있으니 갈림길에서 먼 곳으로 옮기는 편이 좋습니다.`:'');draw()}
+  edTell();draw();
+  if(WEB)for(const v of d.route.vias)if(!v.clear){const id=edId;tile(Math.floor(v.x*10),Math.floor(v.y*10)).go.then(t=>{if(!t.s)return;v.clear=besides(t,v)?10:40;if(id===edId&&ed&&R.routes[sel]===d.route){edV.forEach((z,i)=>z.clear=d.route.vias[i].clear);out();edTell()}})}}
+function edTell(){const b=R.routes[sel].tunnels.filter(t=>t.banned).length,f=edS>=0&&edV[edS]&&edV[edS].clear>0&&edV[edS].clear<25;edSay(b?`이 길은 피할 터널 ${b}개를 지납니다. 경유지를 더 옮겨 보세요.`:f?`${edS+1}번 옆에 나란한 길이 있습니다. 내비가 옆길로 잡을 수 있으니 한 길만 있는 곳으로 옮기는 편이 좋습니다.`:'')}
 function edDel(i){edV.splice(i,1);edS=-1;edAsk();draw()}
 function edTap(x,y){const i=edHit(x,y);if(i>=0){edS=edS===i?-1:i;edSay();draw();return}
   if(edV.length>=5){edSay('카카오맵이 받는 경유지는 5개까지입니다. 하나를 지우고 넣으세요.');return}
   const p=ll(x,y),l=R.routes[sel].line,at=(X,Y)=>{let m=1e9,n=0;for(let j=1;j<l.length;j++){const a=l[j-1],b=l[j],dx=(b[0]-a[0])*KX,dy=b[1]-a[1],L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((X-a[0])*KX*dx+(Y-a[1])*dy)/L)):0,d=Math.hypot((a[0]-X)*KX+dx*t,a[1]-Y+dy*t);if(d<m){m=d;n=j-1+t}}return n},me=at(p[0],p[1]);
-  let n=0;while(n<edV.length&&at(edV[n].x,edV[n].y)<=me)n++;edV.splice(n,0,{x:p[0],y:p[1]});edS=n;edAsk();draw()}
+  let n=0;while(n<edV.length&&at(edV[n].x,edV[n].y)<=me)n++;edV.splice(n,0,{x:p[0],y:p[1],tol:tol()});edS=n;edAsk();draw()}
 function edHit(x,y){let m=26,n=-1;edV.forEach((v,i)=>{const [a,b]=px(v.x,v.y),d=Math.hypot(a-x,b-y);if(d<m){m=d;n=i}});return n}
+$('edz').onclick=()=>{const v=edV[edS];if(!v)return;view={x:v.x,y:v.y,k:WEB?60000:20000};edSay();draw()};
+const tol=()=>Math.max(6,Math.min(200,26/view.k*111320));
 $('edo').onclick=edStart;$('edx').onclick=edEnd;$('edd').onclick=()=>edDel(edS);
 $('edr').onclick=()=>{edId++;R.routes=R.routes.filter(r=>r.mode!==3);sel=Math.min(edBase,R.routes.length-1);edWait=false;edS=-1;edV=R.routes[sel].vias.map(v=>({...v}));out();edSay();draw()};
 const pt=new Map();let moved=0;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.offsetX,e.offsetY]);if(pt.size===1){moved=0;edDrag=ed?edHit(e.offsetX,e.offsetY):-1;if(edDrag>=0){const q=px(edV[edDrag].x,edV[edDrag].y);edOff=[q[0]-e.offsetX,q[1]-e.offsetY]}}else if(edDrag>=0){edDrag=-1;edV=R.routes[sel].vias.map(v=>({...v}));draw()}});
 cv.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const n=[e.offsetX,e.offsetY];
-  if(pt.size===1&&edDrag>=0){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>=8){const q=ll(n[0]+edOff[0],n[1]+edOff[1]);edV[edDrag]={x:q[0],y:q[1]};edS=edDrag;draw()}}
+  if(pt.size===1&&edDrag>=0){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>=8){const q=ll(n[0]+edOff[0],n[1]+edOff[1]);edV[edDrag]={x:q[0],y:q[1],tol:tol()};edS=edDrag;draw()}}
   else if(pt.size===1){view.x-=(n[0]-o[0])/view.k/KX;view.y+=(n[1]-o[1])/view.k;moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);draw()}
   else{const z=[...pt].find(([i])=>i!==e.pointerId)[1],a=Math.hypot(o[0]-z[0],o[1]-z[1]),b=Math.hypot(n[0]-z[0],n[1]-z[1]);moved=99;if(a>5)zoom(b/a,(n[0]+z[0])/2,(n[1]+z[1])/2)}
   pt.set(e.pointerId,n)});

@@ -309,7 +309,7 @@
       return { vias: L.slice(1).map(l => l.a), match: tot ? 1 - L.reduce((x, l) => x + l.sum - l.bad * 4000, 0) / tot : 1, risk: Math.min(1, L.reduce((x, l) => x + l.bad, 0) / WS.length) };
     }
     // 사용자가 지도에서 찍은 자리 둘레의 도로 후보 (가장 가까운 길과 그보다 35m 이내로 더 먼 길까지)
-    cands(x, y, comp) {
+    cands(x, y, comp, tol) {
       const s = this.snap(x, y, comp); if (!s) return [];
       const k = Math.cos(y * Math.PI / 180), cx = Math.floor(x * 100), cy = Math.floor(y * 100), seen = new Set(), o = [];
       const R = Math.max(1, Math.ceil(s.d / 850)); if (R > 4) return [s];
@@ -321,7 +321,7 @@
           const px = ax + (bx - ax) * t, py = ay + (by - ay) * t, d = dist(x, y, px, py), sl = Math.sqrt(L) * M;
           if (!b || d < b.d) b = { d, e, x: px, y: py, at: run + sl * t }; run += sl;
         }
-        if (b && b.d <= s.d + 35) { b.f = run ? Math.min(.98, Math.max(.02, b.at / run)) : .5; o.push(b); }
+        if (b && b.d <= s.d + Math.min(35, tol)) { b.f = run ? Math.min(.98, Math.max(.02, b.at / run)) : .5; o.push(b); }
       }
       return o.sort((a, b) => a.d - b.d).slice(0, 6);
     }
@@ -331,15 +331,15 @@
       const ban = this.banned(o), W = this.weights({ min: 1e9 }, ban, 0, 0), P = [s], raw = o.vias;
       const cost = (a, b) => { const r = this.path(a, b, W); return r ? this.describe(a, b, r, ban).sec : Infinity; };
       for (let i = 0; i < raw.length; i++) {
-        const v = raw[i]; if (v.e !== undefined) { P.push(v); continue; }
+        const v = raw[i], tol = v.tol || 200; if (v.e !== undefined) { P.push(v); continue; } // tol: 화면 배율에 맞춘 허용 거리(m), 크게 볼수록 찍은 자리를 그대로 지킨다
         const nx = i + 1 < raw.length ? (raw[i + 1].e !== undefined ? raw[i + 1] : this.snap(raw[i + 1].x, raw[i + 1].y, s.comp)) : t; let best = null;
-        for (const c of this.cands(v.x, v.y, s.comp)) {
+        for (const c of this.cands(v.x, v.y, s.comp, tol)) {
           // 반대편 차로나 옆 진입로로 잡혀 돌아가지 않게 앞뒤 구간까지 이어 본 시간이 짧은 쪽을 고른다
           const w = cost(P[P.length - 1], c) + (nx ? cost(c, nx) : 0) + c.d * .6; if (w < Infinity && (!best || w < best.w)) best = { w, c };
         }
         if (!best) return { error: (i + 1) + '번 경유지로 갈 수 있는 도로를 찾지 못했습니다.' };
         const c = best.c, e = c.e, f = this.F[e], q = { e, road: this.names[this.N[e]], fast: (f & 7) < 2 || (f & 8) > 0 };
-        if (this.AC[e] >= 25 && dist(c.x, c.y, this.AX[e], this.AY[e]) < 200) Object.assign(q, { x: this.AX[e], y: this.AY[e], f: this.AF[e], clear: this.AC[e] });
+        if (this.AC[e] >= 25 && dist(c.x, c.y, this.AX[e], this.AY[e]) < tol) Object.assign(q, { x: this.AX[e], y: this.AY[e], f: this.AF[e], clear: this.AC[e] });
         else Object.assign(q, { ...((f & 48) === 48 ? { x: c.x, y: c.y } : this.side(this.clip(this.pts(e * 2), 0, c.f))), f: c.f, clear: 0 });
         P.push(q);
       }
