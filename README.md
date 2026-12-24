@@ -8,6 +8,7 @@
 - `worker.js` 경로 계산
 - `roads.json` 도로망과 터널
 - `signs.json` 고속도로 번호·이름과 IC·JC
+- `terrain.json` 숲·강·호수·산 이름
 - `places.json`, `streets.json` 장소와 도로명
 
 시간은 막히지 않을 때의 추정치이며, 지도에 없는 터널은 빠질 수 있습니다. 출발 전에 내비 앱에서 경로를 확인하세요.
@@ -16,4 +17,4 @@
 
 ## 자료 출처
 
-© OpenStreetMap contributors, Overture Maps Foundation (2026-12-16.0). 도로망 자료(`roads.json`, `streets.json`, `signs.json`)는 [ODbL](https://opendatacommons.org/licenses/odbl/) 조건을 따릅니다. 장소 자료는 [Overture Maps](https://docs.overturemaps.org/attribution/)에서 가져왔습니다.
+© OpenStreetMap contributors, Overture Maps Foundation (2026-12-16.0). 도로망 자료(`roads.json`, `streets.json`, `signs.json`)와 강·산 이름(`terrain.json`)은 [ODbL](https://opendatacommons.org/licenses/odbl/) 조건을 따릅니다. 장소 자료는 [Overture Maps](https://docs.overturemaps.org/attribution/)에서 가져왔습니다. 숲 영역은 Overture Maps의 토지 피복 자료(ESA WorldCover, CC BY 4.0)를 단순화한 것입니다.

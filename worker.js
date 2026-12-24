@@ -226,10 +226,79 @@
           if (!best || sc > best.sc) best = { sc, j };
         }
         const a = arcs[best.j], q = this.clip(this.pts(a), 0, .5), p = q[q.length - 1], e = a >> 1;
-        cur = { x: p[0], y: p[1], e, f: .5, road: this.names[this.N[e]], fast: (this.F[e] & 7) < 2 || (this.F[e] & 8) > 0 };
+        cur = { ...this.side(q), j: best.j, e, f: .5, road: this.names[this.N[e]], fast: (this.F[e] & 7) < 2 || (this.F[e] & 8) > 0 };
         out.push(cur); i = best.j;
       }
       return null;
+    }
+    // 일방통행 차로는 반대편 차로로 잡히지 않게 진행 방향 오른쪽으로 4m 옮긴 좌표를 준다
+    side(q) {
+      const p = q[q.length - 1], a = q[q.length - 2] || p, k = Math.cos(p[1] * Math.PI / 180), dx = (p[0] - a[0]) * k, dy = p[1] - a[1], l = Math.hypot(dx, dy);
+      return l ? { x: p[0] + dy / l * 4 / M / k, y: p[1] - dx / l * 4 / M } : { x: p[0], y: p[1] };
+    }
+    // 내비는 경유지 사이를 자기 추천길로 달린다. 속도 가정을 바꿔 가며 화면의 길에서 벗어나는 구간을 찾아 남는 경유지로 묶는다
+    traffic(ban) {
+      if (this.TW) return this.TW;
+      return this.TW = Array.from({ length: 14 }, (_, n) => {
+        const W = this.weights({ min: 1e9 }, ban, 0, [0, .12, -.1, .05, 0, -.05, .1, -.08, .04, 0, .15, -.04, .08, 0][n]), by = new Map();
+        // 0번은 평소 속도, 5번은 거리를 더 중시하는 추천, 나머지는 도로·지역마다 막힘이 다른 상황
+        if (n) for (let i = 0; i < this.m; i++) {
+          const z = n % 5 === 3 || n % 5 === 4 ? this.N[i] * 4096 + 4095 : this.N[i] * 4096 + Math.floor((this.X[this.U[i]] - 124) * 5) * 64 + Math.floor((this.Y[this.U[i]] - 33) * 5); let v = by.get(z);
+          if (v === undefined) { let h = Math.imul(z ^ n * 0x9E3779B1, 0x85EBCA6B); h = Math.imul(h ^ h >>> 13, 0xC2B2AE35); v = (n % 5 === 3 || n % 5 === 4 ? .72 : .78) + ((h ^ h >>> 16) >>> 0) / 4294967296 * (n % 5 === 3 || n % 5 === 4 ? .7 : .5); by.set(z, v); }
+          W[i] = n === 5 ? W[i] * .6 + this.L[i] / 20 * .4 : W[i] * v;
+        }
+        return W;
+      });
+    }
+    pin(s, t, r, vias, ban, max) {
+      const arcs = r.arcs, m = arcs.length, at = new Map(); arcs.forEach((a, j) => at.set(a, j));
+      const WS = this.traffic(ban), stop = Date.now() + 3500, skip = ban.slice(); for (const a of arcs) skip[this.T[a >> 1]] = 0;
+      const len = j => this.L[arcs[j] >> 1]; let tot = 0; for (let j = 0; j < m; j++) tot += len(j);
+      // 한 구간(경유지 a→b)을 세 가지 속도로 달려 화면의 길에서 빠진 간선을 센다
+      const leg = (a, b) => {
+        const lo = a.j === undefined ? 0 : a.j, hi = b.j === undefined ? m - 1 : b.j, miss = new Float64Array(hi - lo + 1), risk = new Float64Array(hi - lo + 1); let bad = 0;
+        for (const W of WS) {
+          const q = this.path(a, b, W); if (!q) { bad += 9; continue; }
+          const on = new Uint8Array(hi - lo + 1); let into = 0; for (const z of q.arcs) { if (skip[this.T[z >> 1]]) into = 1; const j = at.get(z); if (j >= lo && j <= hi) on[j - lo] = 1; }
+          for (let j = lo + 1; j < hi; j++) if (!on[j - lo]) { miss[j - lo] += len(j) / WS.length; if (into) risk[j - lo] += len(j); }
+          bad += into;
+        }
+        return { a, b, lo, hi, miss, risk, bad, sum: miss.reduce((x, y) => x + y, 0) + bad * 4000 };
+      };
+      const P = [s, ...vias, t], L = []; for (let i = 1; i < P.length; i++) L.push(leg(P[i - 1], P[i]));
+      const add = (key, floor, tries, most) => { // key: 'risk' 피할 터널로 새는 틈을 먼저, 'miss' 화면과 달라지는 구간을 다음에
+      const dead = new Set();
+      while (L.length <= max && tries-- > 0 && Date.now() < stop) {
+        let g = null; // 벗어난 길이가 가장 긴 연속 구간 (600m 이하로 끊긴 것은 잇는다)
+        L.forEach((l, i) => {
+          let c = null, gap = 0;
+          const end = () => { if (c && c.w > floor && !dead.has(c.x) && (!g || c.w > g.w)) g = { ...c, i }; c = null; };
+          for (let j = l.lo + 1; j < l.hi; j++) { const w = l[key][j - l.lo]; if (w > 0) { if (!c) c = { x: j, y: j, w: 0 }; c.y = j; c.w += w; gap = 0; } else if (c && (gap += len(j)) > 600) end(); }
+          end();
+        });
+        if (!g) break;
+        const l = L[g.i], all = []; let run = 0, tw = 0; for (let j = g.x; j <= g.y; j++) tw += len(j);
+        for (let j = g.x; j <= g.y; j++) {
+          const e = arcs[j] >> 1, f = this.F[e], k = f & 7, mid = (run + len(j) / 2) / tw; run += len(j);
+          if (this.T[e] || f & 8 || this.L[e] < (k ? 120 : 800) || (!k && tw < 12000) || !l[key][j - l.lo]) continue;
+          all.push({ j, sc: -Math.abs(mid - .5) * 6 + ((f & 48) === 48 ? 1.2 : 0) + Math.min(this.L[e], 1500) / 1500 - (k ? 0 : 2.5) });
+        }
+        all.sort((a, b) => b.sc - a.sc); let best = null; const seen = [];
+        for (const z of all) {
+          if (seen.length >= most) break; if (seen.some(q => Math.abs(q - z.j) < (g.y - g.x) / (most * 2.5))) continue; seen.push(z.j);
+          const a = arcs[z.j], e = a >> 1, q = this.clip(this.pts(a), 0, .5), v = { ...this.side(q), j: z.j, e, f: .5, road: this.names[this.N[e]], fast: (this.F[e] & 7) < 2, pin: true };
+          const A = leg(l.a, v), B = leg(v, l.b); if (A.bad + B.bad > l.bad || (key === 'risk' && A.bad + B.bad === l.bad)) continue;
+          const sum = A.sum + B.sum; if (sum < l.sum - 700 && (!best || sum < best.sum)) best = { sum, A, B };
+          if (best && best.sum < l.sum * .15) break;
+        }
+        if (best) L.splice(g.i, 1, best.A, best.B); else dead.add(g.x);
+      }
+      };
+      add('risk', 100, 6, 4);
+      // 없어도 되는 경유지는 빼서 자리를 남긴다
+      for (let i = L.length - 1; i > 0; i--) { const l = leg(L[i - 1].a, L[i].b); if (l.bad <= L[i - 1].bad + L[i].bad && l.sum < L[i - 1].sum + L[i].sum + 1500) L.splice(i - 1, 2, l); }
+      add('risk', 100, 3, 4); add('miss', 900, 7, 2);
+      return { vias: L.slice(1).map(l => l.a), match: tot ? 1 - L.reduce((x, l) => x + l.sum - l.bad * 4000, 0) / tot : 1, risk: Math.min(1, L.reduce((x, l) => x + l.bad, 0) / WS.length) };
     }
     route(o) {
       const s0 = this.snap(o.from[0], o.from[1]); if (!s0) return { error: '출발지 주변에서 도로를 찾지 못했습니다.' };
@@ -251,6 +320,7 @@
           if (v && v.length <= 5) break;
         } else v = [];
         d.margin = tl; d.vias = v || []; d.viaFail = !v;
+        if (v && v.length <= 5 && d.r.arcs.length) { const z = this.pin(s0, t0, d.r, v, ban, 5); d.vias = z.vias; d.match = z.match; d.risk = z.risk; }
         // 검증: 경유지 사이를 "가장 빠른 길"로만 이었을 때 지나는 터널
         const W0 = this.weights({ min: 1e9 }, ban, 0, 0), P = [s0, ...d.vias, t0]; let sec = 0; const tn = [];
         for (let i = 1; i < P.length; i++) { const r = this.path(P[i - 1], P[i], W0); if (!r) continue; const q = this.describe(P[i - 1], P[i], r, ban); sec += q.sec; tn.push(...q.tunnels.filter(z => z.banned)); }

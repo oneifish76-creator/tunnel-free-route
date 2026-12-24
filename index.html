@@ -11,7 +11,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--hw:light-dark(#0b4ea2,#9cc4ff);--sign:#0b4ea2;--bg:light-dark(#fff,#0c1422);--ink:light-dark(#10192b,#edf2fb);--dim:light-dark(#4d5a70,#a9b6cc);--line:light-dark(#cfd7e4,#2b3a54);--sea:light-dark(#cfe0f2,#0a1424);--land:light-dark(#f7f7f2,#1b2638);--r0:light-dark(#9fb0c6,#4a5f80);--r1:light-dark(#d3dae4,#2e3d56);--go:light-dark(#0b4ea2,#7db4ff);--tun:light-dark(#d4260f,#ff7a5c);--ok:light-dark(#10192b,#edf2fb);--yel:#ffcf24;--pale:light-dark(#eaf1fb,#16233a)}
+:root{color-scheme:light dark;--wood:light-dark(#dcead0,#1d3530);--water:light-dark(#a9cdee,#123a63);--wtx:light-dark(#1f5f9e,#8fc1f2);--mtx:light-dark(#3c6322,#a5cf8c);--hw:light-dark(#0b4ea2,#9cc4ff);--sign:#0b4ea2;--bg:light-dark(#fff,#0c1422);--ink:light-dark(#10192b,#edf2fb);--dim:light-dark(#4d5a70,#a9b6cc);--line:light-dark(#cfd7e4,#2b3a54);--sea:light-dark(#cfe0f2,#0a1424);--land:light-dark(#f7f7f2,#1b2638);--r0:light-dark(#9fb0c6,#4a5f80);--r1:light-dark(#d3dae4,#2e3d56);--go:light-dark(#0b4ea2,#7db4ff);--tun:light-dark(#d4260f,#ff7a5c);--ok:light-dark(#10192b,#edf2fb);--yel:#ffcf24;--pale:light-dark(#eaf1fb,#16233a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
@@ -81,7 +81,7 @@ ol li::before{content:counter(v);counter-increment:v;flex:none;width:28px;height
 <button type="button" class="go" id="run" disabled>지도 자료를 받는 중</button>
 <p id="msg" role="status"></p>
 </section>
-<section id="mapbox"><canvas id="map" aria-label="경로 지도"></canvas><p id="hint"></p><div id="zoom"><button type="button" id="zi" aria-label="확대">+</button><button type="button" id="zo" aria-label="축소">−</button><button type="button" id="zf" aria-label="경로 전체 보기">⤢</button></div><div id="tip" hidden></div><p id="att">© OpenStreetMap contributors, Overture Maps Foundation</p></section>
+<section id="mapbox"><canvas id="map" aria-label="경로 지도"></canvas><p id="hint"></p><div id="zoom"><button type="button" id="zi" aria-label="확대">+</button><button type="button" id="zo" aria-label="축소">−</button><button type="button" id="zf" aria-label="경로 전체 보기">⤢</button></div><div id="tip" hidden></div><p id="att">© OpenStreetMap contributors, Overture Maps, ESA WorldCover</p></section>
 <section id="out"></section>
 </main>
 <section id="notes"><div>
@@ -129,6 +129,9 @@ load('places.json').then(got(t=>{places=prep(t)})).catch(lost('장소'));
 let asked1=false;const needRoads=()=>{if(asked1)return;asked1=true;load('streets.json').then(got(t=>{roads=prep(t)})).catch(lost('도로명'))};for(const i of ['from','to'])for(const v of ['focus','input'])$(i).addEventListener(v,needRoads);
 // 고속도로 번호·이름과 IC·JC (지도 표시용이라 받지 못해도 길 찾기는 된다)
 load('signs.json').then(t=>{sg=JSON.parse(t);draw()}).catch(()=>{});
+// 산(숲)·강·호수: 좌표는 1만분의 1도 단위의 차이값
+let tr=null;load('terrain.json').then(t=>{const d=JSON.parse(t),add=(p,a,c)=>{let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];i?p.lineTo(x/1e4*KX,-y/1e4):p.moveTo(x/1e4*KX,-y/1e4)}if(c)p.closePath()},area=l=>{const p=new Path2D();for(const g of l)for(const q of g)add(p,q,1);return p};
+  const v=[0,1,2].map(()=>new Path2D());for(const [k,a] of d.r)add(v[k],a);tr={f:area(d.f),w:area(d.w),r:v,rl:d.rl,l:d.l,p:d.p};draw()}).catch(()=>{});
 W.onerror=()=>{$('msg').textContent='이 브라우저에서 계산 기능을 시작하지 못했습니다.'};
 W.onmessage=e=>{const d=e.data;
   if(d.type==='ready'){ready=true;ctyN=d.cty;tun=d.tun;prepC();for(const f of again)f();picks();land=d.land;base=d.base;build();$('run').disabled=false;go();return}
@@ -255,7 +258,8 @@ function out(){
   h+=`<h2>내비로 열기</h2><div class="links">${L.map((l,i)=>`<a class="btn k" target="_blank" rel="noopener" href="${esc(kakao(l))}">카카오맵으로 열기${L.length>1?` (${i+1}구간, ${esc(l[l.length-1].n)}까지)`:''}</a>`).join('')}</div>`;
   if(L.length>1)h+=`<p class="note">카카오맵은 경유지를 5개까지 받아서 ${L.length}구간으로 나눴습니다. 앞 구간이 끝나면 안전한 곳에 세우고 다음 구간을 여세요.</p>`;
   if(r.viaFail)h+=`<p class="bad">이 길은 경유지로 고정하지 못했습니다. 다른 길을 고르세요.</p>`;
-  else if(r.vias.length)h+=`<p class="note">경유지 ${r.vias.length}개를 넣고 사이를 가장 빠른 길로만 달리는 조건으로 다시 계산해 보니 ${r.check.tunnels.length<=left.length?'피할 터널이 '+(left.length?'늘지 않았습니다.':'없었습니다.'):'피할 터널이 '+r.check.tunnels.length+'개 나왔습니다. 지도에서 꼭 확인하세요.'}</p><h2>경유지</h2><ol>${r.vias.map(v=>`<li><span>${esc(v.road||'이름 없는 도로')}<small>${esc(near(v))} 부근</small></span><button type="button" data-xy="${f5(v.y)}, ${f5(v.x)}">좌표 복사</button></li>`).join('')}</ol>`;
+  else if(r.vias.length)h+=`<p class="note">경유지 ${r.vias.length}개를 넣었습니다.${r.match!==undefined?` 교통 상황을 14가지로 바꿔 계산했을 때 화면의 길과 평균 ${Math.floor(r.match*100)}% 같았습니다${r.risk>0?`. 다만 ${Math.max(1,Math.round(r.risk*14))}가지 상황에서는 피할 터널로 들어갔으니 출발 전에 내비의 경로를 꼭 확인하세요`:''}.`:''} 내비는 경유지 사이를 자기 추천길로 안내하므로 일부 구간은 화면과 다를 수 있습니다. 평소 속도로 가장 빠른 길을 따라가 보니 ${r.check.tunnels.length<=left.length?'피할 터널이 '+(left.length?'늘지 않았습니다.':'없었습니다.'):'피할 터널이 '+r.check.tunnels.length+'개 나왔습니다. 지도에서 꼭 확인하세요.'}</p><h2>경유지</h2><ol>${r.vias.map(v=>`<li><span>${esc(v.road||'이름 없는 도로')}<small>${esc(near(v))} 부근</small></span><button type="button" data-xy="${f5(v.y)}, ${f5(v.x)}">좌표 복사</button></li>`).join('')}</ol>`;
+  if(!r.viaFail&&r.match<.85)h+=`<p class="bad">경유지만으로는 내비가 이 길을 그대로 따라가지 않을 수 있습니다.${S.nomw?' 내비 앱에서도 고속도로를 피하는 경로(무료 도로 등)를 고르세요.':''} 출발 전에 내비에 나온 길을 지도와 비교하세요.</p>`;
   const sq=i=>L.length>1?' '+(i+1)+'구간':'';
   if(WEB)h+=`<h2>다른 내비로 열기</h2><div class="links">${L.map((l,i)=>`<div class="half"><a class="btn" href="${esc(napp(l))}">네이버지도${sq(i)}</a><a class="btn" href="${esc(tapp(l))}">티맵${sq(i)}</a></div>`).join('')}</div><p class="note">휴대폰에 앱이 있어야 열립니다.${r.vias.length?` 열리면 경유지 ${r.vias.length}개가 들어갔는지 꼭 보세요. 빠지면 터널로 안내할 수 있습니다.`:''}</p>`+(r.vias.length?`<details><summary>티맵에 경유지가 안 들어갈 때: 한 구간씩 안내</summary><p class="note">경유지를 도착지로 삼아 차례로 안내받습니다. 한 곳에 가까워지면 옆자리에서 다음 버튼을 눌러 주세요.</p><div class="links">${L.flatMap((l,i)=>l.slice(1)).map((p,i)=>`<a class="btn" href="${esc(tapp([p,p]))}">티맵 ${i+1}. ${esc(p.n)}까지</a>`).join('')}</div></details>`:'');
   else h+=`<h2>네이버지도로 열기 (시험용)</h2><div class="links">${L.map((l,i)=>`<a class="btn" target="_blank" rel="noopener" href="${esc(naver(l))}">네이버지도 웹${L.length>1?' '+(i+1)+'구간':''}</a>`).join('')}</div><p class="note">${r.vias.length?`열리면 경유지 ${r.vias.length}개가 들어갔는지 꼭 보세요. 빠졌다면 터널로 안내할 수 있으니 카카오맵을 쓰세요.`:'출발지와 도착지가 맞는지 확인하세요.'} 티맵은 경유지까지 넘겨주는 웹 주소가 없어 여기서 열 수 없습니다.</p>`;
@@ -277,7 +281,7 @@ const KX=.804,cv=$('map'),cx=cv.getContext('2d');let paths=[],landP=null,w=0,h=0
 function build(){landP=new Path2D();for(const a of land){for(let i=0;i<a.length;i+=2)i?landP.lineTo(a[i]*KX,-a[i+1]):landP.moveTo(a[0]*KX,-a[1]);landP.closePath()}
   paths=base.map(a=>{const p=new Path2D();for(let i=0;i<a.length;){const n=a[i++];for(let j=0;j<n;j++,i+=2)j?p.lineTo(a[i]*KX,-a[i+1]):p.moveTo(a[i]*KX,-a[i+1])}return p});base=null;draw()}
 const css=v=>{const s=document.createElement('i');s.style.color=`var(${v})`;document.body.append(s);const c=getComputedStyle(s).color;s.remove();return c};
-let sg=null,sgKey='',near2=[];let C={};const cols=()=>{for(const k of ['sea','land','r0','r1','go','tun','ink','bg','dim','line','hw'])C[k]=css('--'+k)};cols();
+let sg=null,sgKey='',near2=[];let C={};const cols=()=>{for(const k of ['sea','land','r0','r1','go','tun','ink','bg','dim','line','hw','wood','water','wtx','mtx'])C[k]=css('--'+k)};cols();
 const px=(x,y)=>[(x-view.x)*KX*view.k+w/2,(view.y-y)*view.k+h/2],ll=(a,b)=>[view.x+(a-w/2)/view.k/KX,view.y-(b-h/2)/view.k];
 function draw(){if(!raf)raf=requestAnimationFrame(paint)}
 const CITY=[['서울',126.98,37.57],['부산',129.06,35.16],['대구',128.6,35.87],['대전',127.38,36.35],['광주',126.88,35.16],['울산',129.31,35.54],['강릉',128.88,37.75],['속초',128.59,38.2],['춘천',127.73,37.88],['원주',127.92,37.34],['전주',127.13,35.82],['여수',127.66,34.76],['목포',126.41,34.81],['포항',129.36,36.03],['안동',128.73,36.57],['진주',128.1,35.18],['청주',127.49,36.64],['충주',127.93,36.98],['태백',128.99,37.16],['제주',126.53,33.5],['인천',126.66,37.46],['천안',127.15,36.81],['서산',126.45,36.78],['보령',126.61,36.33],['김천',128.11,36.14]];
@@ -285,6 +289,7 @@ function label(t,x,y,b){cx.font=(b?'800 15px':'600 14px')+' "Gothic A1",sans-ser
 function trace(l,a,b){cx.beginPath();for(let i=a;i<=b;i++){const [x,y]=px(l[i][0],l[i][1]);i===a?cx.moveTo(x,y):cx.lineTo(x,y)}}
 function paint(){raf=0;const d=devicePixelRatio||1;cx.setTransform(d,0,0,d,0,0);cx.fillStyle=C.sea;cx.fillRect(0,0,w,h);
   if(landP){cx.save();cx.translate(w/2-view.x*KX*view.k,h/2+view.y*view.k);cx.scale(view.k,view.k);cx.fillStyle=C.land;cx.fill(landP);cx.lineJoin='round';
+    if(tr){cx.fillStyle=C.wood;cx.fill(tr.f,'evenodd');cx.fillStyle=C.water;cx.fill(tr.w,'evenodd');cx.strokeStyle=C.water;cx.lineCap='round';[1,view.k>260,view.k>800].forEach((on,i)=>{if(!on)return;cx.lineWidth=[2.6,1.7,1.2][i]*(view.k>900?1.6:1)/view.k;cx.stroke(tr.r[i])});cx.lineCap='butt'}
     const sh=[view.k>350,view.k>130,true];[2,1,0].forEach(i=>{if(!sh[2-i])return;cx.strokeStyle=i?C.r1:C.r0;cx.lineWidth=(i===0?1.8:i===1?1.2:.9)*(view.k>900?2:1)/view.k;cx.stroke(paths[i])});cx.restore()}
   if(R){cx.lineCap='round';cx.lineJoin='round';R.routes.forEach((r,i)=>{if(i===sel)return;trace(r.line,0,r.line.length-1);cx.strokeStyle=C.dim;cx.globalAlpha=.55;cx.lineWidth=4;cx.stroke();cx.globalAlpha=1});
     const r=R.routes[sel];trace(r.line,0,r.line.length-1);cx.strokeStyle=C.bg;cx.lineWidth=9;cx.stroke();cx.strokeStyle=C.go;cx.lineWidth=5.5;cx.stroke();
@@ -308,7 +313,15 @@ function tags(){hits=[];box=[];free=(x,y,W,H)=>x>2&&y>2&&x+W<w-2&&y+H<h-2&&!(x+W
       for(const [i,j] of [[10,-28],[10,8],[-W-10,-28],[-W-10,8],[-W/2,-36],[-W/2,16],[16,-52],[16,32],[-W-16,-52],[-W-16,32]])if(free(a+i,b+j,W,H)){p=[a+i,b+j];break}
       if(!p)continue;box.push([p[0]-1,p[1]-1,W+2,H+2]);cx.beginPath();cx.moveTo(a,b);cx.lineTo(p[0]+(p[0]>a?0:p[0]+W<a?W:W/2),p[1]+H/2);cx.strokeStyle=on?'#ffcf24':bg;cx.lineWidth=1.5;cx.stroke();
       cx.beginPath();cx.roundRect?cx.roundRect(p[0],p[1],W,H,4):cx.rect(p[0],p[1],W,H);cx.fillStyle=on?'#ffcf24':bg;cx.fill();cx.fillStyle=on?'#10192b':fg;cx.fillText(s,p[0]+6,p[1]+15.5);hits.push([p[0],p[1],W,H,t.id]);break}}
-  signs();cx.textAlign='center'}
+  signs();terrain();cx.textAlign='center'}
+// 산·강·호수 이름은 다른 표시와 겹치지 않는 자리에만
+function terrain(){if(!tr)return;const k=view.k,F=' "Gothic A1",sans-serif',put=[];cx.lineJoin='round';cx.lineWidth=3.5;cx.strokeStyle=C.bg;
+  const txt=(t,a,b,c,f,dx)=>{cx.font=f;const W=cx.measureText(t).width,x=dx?a+dx:a-W/2;if(!free(x-3,b-9,W+6,18))return false;box.push([x-3,b-9,W+6,18]);cx.strokeText(t,x,b+4.5);cx.fillStyle=c;cx.fillText(t,x,b+4.5);return true};
+  let n=0;const mx=w<600?9:16;
+  for(const [t,x,y,q] of tr.rl){if(n>=mx)break;if(k<[150,450,1100][q])break;const [a,b]=px(x/1e4,y/1e4);if(a<20||b<14||a>w-20||b>h-14||put.some(z=>Math.hypot(z[1]-a,z[2]-b)<(z[0]===t?260:46)))continue;if(txt(t,a,b,C.wtx,'italic 700 12px'+F)){put.push([t,a,b]);n++}}
+  n=0;for(const [t,x,y,s] of tr.l){if(n>=mx/2)break;if(Math.sqrt(s)*k/100<22)continue;const [a,b]=px(x/1e4,y/1e4);if(a<20||b<14||a>w-20||b>h-14)continue;if(txt(t,a,b,C.wtx,'italic 700 12px'+F))n++}
+  n=0;if(k>=120)for(const [t,x,y,e,d] of tr.p){if(n>=mx*1.4)break;if(d/1000*k<(k<900?70:90))continue;const [a,b]=px(x/1e4,y/1e4);if(a<12||b<14||a>w-20||b>h-14||!free(a-6,b-7,12,12))continue;
+    if(!txt(k>900?t+' '+e+'m':t,a,b,C.mtx,'600 12px'+F,8))continue;box.push([a-6,b-7,12,12]);cx.beginPath();cx.moveTo(a,b-6);cx.lineTo(a+6,b+5);cx.lineTo(a-6,b+5);cx.closePath();cx.stroke();cx.fillStyle=C.mtx;cx.fill();n++}}
 // 고른 길 가까이(약 700m)를 지나는 표지를 먼저 적는다
 function onRoute(){const key=R?R.routes.length+'/'+sel+'/'+R.routes[sel].line.length+'/'+R.routes[sel].line[0]+'/'+R.routes[sel].line[R.routes[sel].line.length-1]+'/'+items.length:'';if(key===sgKey&&near2.length)return;sgKey=key;
   const grid=c=>{const g=new Set();if(R){const l=R.routes[sel].line;for(let i=0;i<l.length;i++){const [x,y]=l[i],[u,v]=l[i+1]||l[i],n=Math.max(1,Math.ceil(Math.hypot(u-x,v-y)/c));for(let j=0;j<n;j++){const X=Math.round((x+(u-x)*j/n)/c),Y=Math.round((y+(v-y)*j/n)/c);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)g.add((X+a)*1e5+Y+b)}}}return(x,y)=>g.has(Math.round(x/c)*1e5+Math.round(y/c))},at=grid(.007),by=grid(.002),S0=[];
