@@ -1,1 +1,14 @@
-# tunnel-free-route
+# 터널 피하는 길찾기
+
+긴 터널과 지하차도를 피해 가는 길을 찾고, 그 길로 안내하도록 경유지를 골라 내비 앱으로 넘겨주는 웹페이지입니다. 계산은 모두 브라우저 안에서 하며, 입력한 주소를 서버로 보내지 않습니다. 내비 버튼을 누르면 출발지·경유지·도착지 좌표가 해당 내비 앱으로 전달됩니다.
+
+- `index.html` 화면
+- `worker.js` 경로 계산
+- `roads.json` 도로망과 터널
+- `places.json`, `streets.json` 장소와 도로명
+
+시간은 막히지 않을 때의 추정치이며, 지도에 없는 터널은 빠질 수 있습니다. 출발 전에 내비 앱에서 경로를 확인하세요.
+
+## 자료 출처
+
+© OpenStreetMap contributors, Overture Maps Foundation (2026-12-16.0). 도로망 자료(`roads.json`, `streets.json`)는 [ODbL](https://opendatacommons.org/licenses/odbl/) 조건을 따릅니다. 장소 자료는 [Overture Maps](https://docs.overturemaps.org/attribution/)에서 가져왔습니다.
