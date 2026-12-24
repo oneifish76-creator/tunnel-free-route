@@ -37,6 +37,10 @@
         for (let j = 0; j < c; j++) { x += r.z(); y += r.z(); g.push(x / SCALE, y / SCALE); }
       }
       this.G[m] = g.length; this.P = new Float64Array(g);
+      // 경유지로 쓰기 좋은 지점: 작은 도로까지 모두 살펴 옆 도로와 가장 멀리 떨어진 곳 (AC = 떨어진 거리 m, 60이 최대)
+      this.AC = new Uint8Array(m); this.AF = new Float32Array(m); this.AX = new Float64Array(m); this.AY = new Float64Array(m);
+      if (d.anc) { const q = b64(d.anc); let p = 0; const w = () => { let v = 0, k = 1, b; do { b = q[p++]; v += (b & 127) * k; k *= 128; } while (b > 127); return v; }, z = () => { const v = w(); return v % 2 ? -(v + 1) / 2 : v / 2; };
+        for (let e = 0; p < q.length;) { e += w(); this.AC[e] = q[p++]; this.AF[e] = q[p++] / 127; this.AX[e] = this.X[U[e]] + z() / SCALE; this.AY[e] = this.Y[U[e]] + z() / SCALE; } }
       // 인접 목록 (아크 = 간선*2 + 역방향)
       const deg = new Int32Array(n + 1), rdeg = new Int32Array(n + 1), all = new Int32Array(n);
       for (let i = 0; i < m; i++) {
@@ -222,16 +226,20 @@
         for (const j of ok) {
           const e = arcs[j] >> 1, f = this.F[e], k = f & 7, reach = pre[j - i] / tot;
           // 양방향 도로일수록 반대편 차로로 잘못 잡힐 위험이 적다
-          const sc = reach * (greedy ? 60 : 12) + ((f & 48) === 48 ? 2.5 : 0) + (k === 0 ? -4 : 0) + (f & 8 ? -4 : 0) + Math.min(this.L[e], 1500) / 1000;
+          const sc = reach * (greedy ? 60 : 12) + ((f & 48) === 48 ? 2.5 : 0) + (k === 0 ? -4 : 0) + (f & 8 ? -4 : 0) + Math.min(this.L[e], 1500) / 1000 - (this.AC[e] >= 35 ? 0 : this.AC[e] >= 25 ? 2 : 15);
           if (!best || sc > best.sc) best = { sc, j };
         }
-        const a = arcs[best.j], q = this.clip(this.pts(a), 0, .5), p = q[q.length - 1], e = a >> 1;
-        cur = { ...this.side(q), j: best.j, e, f: .5, road: this.names[this.N[e]], fast: (this.F[e] & 7) < 2 || (this.F[e] & 8) > 0 };
+        const a = arcs[best.j], e = a >> 1;
+        cur = { ...this.spot(a), j: best.j, e, road: this.names[this.N[e]], fast: (this.F[e] & 7) < 2 || (this.F[e] & 8) > 0 };
         out.push(cur); i = best.j;
       }
       return null;
     }
     // 일방통행 차로는 반대편 차로로 잡히지 않게 진행 방향 오른쪽으로 4m 옮긴 좌표를 준다
+    spot(a) {
+      const e = a >> 1; if (this.AC[e]) return { x: this.AX[e], y: this.AY[e], f: this.AF[e], clear: this.AC[e] };
+      return { ...this.side(this.clip(this.pts(a), 0, .5)), f: .5, clear: 0 };
+    }
     side(q) {
       const p = q[q.length - 1], a = q[q.length - 2] || p, k = Math.cos(p[1] * Math.PI / 180), dx = (p[0] - a[0]) * k, dy = p[1] - a[1], l = Math.hypot(dx, dy);
       return l ? { x: p[0] + dy / l * 4 / M / k, y: p[1] - dx / l * 4 / M } : { x: p[0], y: p[1] };
@@ -280,13 +288,13 @@
         const l = L[g.i], all = []; let run = 0, tw = 0; for (let j = g.x; j <= g.y; j++) tw += len(j);
         for (let j = g.x; j <= g.y; j++) {
           const e = arcs[j] >> 1, f = this.F[e], k = f & 7, mid = (run + len(j) / 2) / tw; run += len(j);
-          if (this.T[e] || f & 8 || this.L[e] < (k ? 120 : 800) || (!k && tw < 12000) || !l[key][j - l.lo]) continue;
-          all.push({ j, sc: -Math.abs(mid - .5) * 6 + ((f & 48) === 48 ? 1.2 : 0) + Math.min(this.L[e], 1500) / 1500 - (k ? 0 : 2.5) });
+          if (this.T[e] || f & 8 || this.AC[e] < 25 || this.L[e] < (k ? 120 : 800) || (!k && tw < 12000) || !l[key][j - l.lo]) continue;
+          all.push({ j, sc: -Math.abs(mid - .5) * 6 + ((f & 48) === 48 ? 1.2 : 0) + Math.min(this.L[e], 1500) / 1500 - (k ? 0 : 1.5) - (this.AC[e] < 35 ? 1.5 : 0) });
         }
         all.sort((a, b) => b.sc - a.sc); let best = null; const seen = [];
         for (const z of all) {
           if (seen.length >= most) break; if (seen.some(q => Math.abs(q - z.j) < (g.y - g.x) / (most * 2.5))) continue; seen.push(z.j);
-          const a = arcs[z.j], e = a >> 1, q = this.clip(this.pts(a), 0, .5), v = { ...this.side(q), j: z.j, e, f: .5, road: this.names[this.N[e]], fast: (this.F[e] & 7) < 2, pin: true };
+          const a = arcs[z.j], e = a >> 1, v = { ...this.spot(a), j: z.j, e, road: this.names[this.N[e]], fast: (this.F[e] & 7) < 2, pin: true };
           const A = leg(l.a, v), B = leg(v, l.b); if (A.bad + B.bad > l.bad || (key === 'risk' && A.bad + B.bad === l.bad)) continue;
           const sum = A.sum + B.sum; if (sum < l.sum - 700 && (!best || sum < best.sum)) best = { sum, A, B };
           if (best && best.sum < l.sum * .15) break;
@@ -299,6 +307,51 @@
       for (let i = L.length - 1; i > 0; i--) { const l = leg(L[i - 1].a, L[i].b); if (l.bad <= L[i - 1].bad + L[i].bad && l.sum < L[i - 1].sum + L[i].sum + 1500) L.splice(i - 1, 2, l); }
       add('risk', 100, 3, 4); add('miss', 900, 7, 2);
       return { vias: L.slice(1).map(l => l.a), match: tot ? 1 - L.reduce((x, l) => x + l.sum - l.bad * 4000, 0) / tot : 1, risk: Math.min(1, L.reduce((x, l) => x + l.bad, 0) / WS.length) };
+    }
+    // 사용자가 지도에서 찍은 자리 둘레의 도로 후보 (가장 가까운 길과 그보다 35m 이내로 더 먼 길까지)
+    cands(x, y, comp) {
+      const s = this.snap(x, y, comp); if (!s) return [];
+      const k = Math.cos(y * Math.PI / 180), cx = Math.floor(x * 100), cy = Math.floor(y * 100), seen = new Set(), o = [];
+      const R = Math.max(1, Math.ceil(s.d / 850)); if (R > 4) return [s];
+      for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) for (const e of this.grid.get((cx + i) * 10000 + cy + j) || []) {
+        if (seen.has(e)) continue; seen.add(e); if (this.T[e] || this.C[this.U[e]] !== comp || this.C[this.V[e]] !== comp) continue;
+        const q = this.pts(e * 2); let run = 0, b = null;
+        for (let n = 1; n < q.length; n++) {
+          const [ax, ay] = q[n - 1], [bx, by] = q[n], dx = (bx - ax) * k, dy = by - ay, L = dx * dx + dy * dy, t = L ? Math.min(1, Math.max(0, ((x - ax) * k * dx + (y - ay) * dy) / L)) : 0;
+          const px = ax + (bx - ax) * t, py = ay + (by - ay) * t, d = dist(x, y, px, py), sl = Math.sqrt(L) * M;
+          if (!b || d < b.d) b = { d, e, x: px, y: py, at: run + sl * t }; run += sl;
+        }
+        if (b && b.d <= s.d + 35) { b.f = run ? Math.min(.98, Math.max(.02, b.at / run)) : .5; o.push(b); }
+      }
+      return o.sort((a, b) => a.d - b.d).slice(0, 6);
+    }
+    // 사용자가 고친 경유지를 차례로 지나는 가장 빠른 길
+    custom(o) {
+      const s = this.snap(...o.from), t = s && this.snap(...o.to); if (!s || !t) return { error: '출발지나 도착지 주변에서 도로를 찾지 못했습니다.' };
+      const ban = this.banned(o), W = this.weights({ min: 1e9 }, ban, 0, 0), P = [s], raw = o.vias;
+      const cost = (a, b) => { const r = this.path(a, b, W); return r ? this.describe(a, b, r, ban).sec : Infinity; };
+      for (let i = 0; i < raw.length; i++) {
+        const v = raw[i]; if (v.e !== undefined) { P.push(v); continue; }
+        const nx = i + 1 < raw.length ? (raw[i + 1].e !== undefined ? raw[i + 1] : this.snap(raw[i + 1].x, raw[i + 1].y, s.comp)) : t; let best = null;
+        for (const c of this.cands(v.x, v.y, s.comp)) {
+          // 반대편 차로나 옆 진입로로 잡혀 돌아가지 않게 앞뒤 구간까지 이어 본 시간이 짧은 쪽을 고른다
+          const w = cost(P[P.length - 1], c) + (nx ? cost(c, nx) : 0) + c.d * .6; if (w < Infinity && (!best || w < best.w)) best = { w, c };
+        }
+        if (!best) return { error: (i + 1) + '번 경유지로 갈 수 있는 도로를 찾지 못했습니다.' };
+        const c = best.c, e = c.e, f = this.F[e], q = { e, road: this.names[this.N[e]], fast: (f & 7) < 2 || (f & 8) > 0 };
+        if (this.AC[e] >= 25 && dist(c.x, c.y, this.AX[e], this.AY[e]) < 200) Object.assign(q, { x: this.AX[e], y: this.AY[e], f: this.AF[e], clear: this.AC[e] });
+        else Object.assign(q, { ...((f & 48) === 48 ? { x: c.x, y: c.y } : this.side(this.clip(this.pts(e * 2), 0, c.f))), f: c.f, clear: 0 });
+        P.push(q);
+      }
+      P.push(t); const d = { line: [], roads: [], tunnels: [], len: 0, sec: 0, mode: 3, vias: P.slice(1, -1) };
+      for (let i = 1; i < P.length; i++) {
+        const r = this.path(P[i - 1], P[i], W); if (!r) return { error: '경유지 사이를 잇는 길을 찾지 못했습니다.' };
+        const q = this.describe(P[i - 1], P[i], r, ban), n = d.line.length;
+        d.line.push(...q.line); d.roads.push(...q.roads);
+        for (const z of q.tunnels) d.tunnels.push({ ...z, at: z.at + d.len, end: z.end + d.len, i0: z.i0 + n, i1: z.i1 + n });
+        d.len += q.len; d.sec += q.sec;
+      }
+      d.check = { sec: d.sec, tunnels: d.tunnels.filter(z => z.banned) }; return { route: d };
     }
     route(o) {
       const s0 = this.snap(o.from[0], o.from[1]); if (!s0) return { error: '출발지 주변에서 도로를 찾지 못했습니다.' };
@@ -345,6 +398,7 @@ onmessage = ev => {
         const p = E.pts(i * 2); lines[k].push(p.length); for (const z of p) lines[k].push(z[0], z[1]);
       }
       postMessage({ type: 'ready', land: d.land, cty: d.cty, tun: d.tun, base: lines.map(l => new Float32Array(l)) });
-    } else postMessage({ type: 'route', id: q.id, ...E.route(q.o) });
+    } else if (q.type === 'custom') { let z; try { z = E.custom(q.o); } catch (e) { z = { error: '계산 중 오류가 났습니다: ' + e.message }; } postMessage({ type: 'custom', id: q.id, ...z }); }
+    else postMessage({ type: 'route', id: q.id, ...E.route(q.o) });
   } catch (e) { postMessage({ type: 'route', id: q.id, error: '계산 중 오류가 났습니다: ' + e.message }); }
 };

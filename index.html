@@ -57,11 +57,11 @@ ul.t .pin{flex:1;display:flex;gap:10px;align-items:center;text-align:left;border
 ul.t li.hl{background:var(--pale);box-shadow:0 0 0 2px var(--yel);border-radius:4px;padding-inline:6px}
 #tip{position:absolute;left:12px;right:12px;bottom:34px;max-width:460px;background:var(--bg);border:2px solid var(--yel);border-radius:8px;padding:10px 52px 10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}#tip[hidden]{display:none}#tip p{flex:1 1 180px;margin:0;line-height:1.35}#tip small{display:block;color:var(--dim);font-size:14px}#tipx{position:absolute;right:4px;top:4px;padding:0;width:44px;border:0;background:none}
 ol,ul.t{padding:0;margin:0;list-style:none}ol li,ul.t li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
-ol li>span,ul.t li>span{flex:1}ol small,ul.t small{display:block;color:var(--dim);font-size:14px}ul.t button{font-size:14px;padding:0 10px;flex:none}
+ol li>span,ul.t li>span{flex:1}ol small,ul.t small{display:block;color:var(--dim);font-size:14px}ol button,ul.t button{font-size:14px;padding:0 10px;flex:none}
 ol li::before{content:counter(v);counter-increment:v;flex:none;width:28px;height:28px;border-radius:50%;background:var(--sign);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}ol{counter-reset:v}
 #smsg:empty{display:none}.note{color:var(--dim);font-size:15px;margin:8px 0}
 #zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}#zoom button{width:44px;padding:0;font-size:20px}
-#hint{position:absolute;left:12px;top:12px;right:68px;margin:0;background:var(--yel);color:#10192b;padding:8px 12px;border-radius:6px;font-weight:600}#hint:empty{display:none}
+#hint{position:absolute;left:12px;top:12px;right:68px;margin:0;background:var(--yel);color:#10192b;padding:8px 12px;border-radius:6px;font-weight:600}#hint:empty{display:none}#edb{position:absolute;left:12px;top:12px;max-width:calc(100% - 80px)}#edb>button{box-shadow:0 1px 4px #0003}#edp{background:var(--bg);border:2px solid var(--yel);border-radius:8px;padding:8px 10px}#edp p{margin:0 0 8px;font-size:15px;line-height:1.4}#edp div{display:flex;flex-wrap:wrap;gap:6px}#edp button{padding:0 12px}#edb [hidden],#edb[hidden]{display:none}
 #att{position:absolute;left:0;bottom:0;margin:0;padding:3px 8px;font-size:13px;background:var(--bg);color:var(--dim)}
 #warn{background:#ffcf24;color:#10192b;padding:10px 20px}#warn p{margin:0;max-width:1200px;line-height:1.45}#warn p+p{margin-top:8px}#warn a{color:inherit;font-weight:800}
 #notes{background:var(--pale)}#notes>div{max-width:1240px;margin:auto;display:grid;gap:8px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}#notes h2{margin:0 0 6px}#notes p{margin:0 0 10px;max-width:65ch}
@@ -81,7 +81,7 @@ ol li::before{content:counter(v);counter-increment:v;flex:none;width:28px;height
 <button type="button" class="go" id="run" disabled>지도 자료를 받는 중</button>
 <p id="msg" role="status"></p>
 </section>
-<section id="mapbox"><canvas id="map" aria-label="경로 지도"></canvas><p id="hint"></p><div id="zoom"><button type="button" id="zi" aria-label="확대">+</button><button type="button" id="zo" aria-label="축소">−</button><button type="button" id="zf" aria-label="경로 전체 보기">⤢</button></div><div id="tip" hidden></div><p id="att">© OpenStreetMap contributors, Overture Maps, ESA WorldCover</p></section>
+<section id="mapbox"><canvas id="map" aria-label="경로 지도"></canvas><div id="edb" hidden><button type="button" id="edo">경유지 고치기</button><div id="edp" hidden><p id="edt" role="status"></p><div><button type="button" id="edd" hidden>지우기</button><button type="button" id="edr">처음대로</button><button type="button" id="edx">마치기</button></div></div></div><p id="hint"></p><div id="zoom"><button type="button" id="zi" aria-label="확대">+</button><button type="button" id="zo" aria-label="축소">−</button><button type="button" id="zf" aria-label="경로 전체 보기">⤢</button></div><div id="tip" hidden></div><p id="att">© OpenStreetMap contributors, Overture Maps, ESA WorldCover</p></section>
 <section id="out"></section>
 </main>
 <section id="notes"><div>
@@ -94,7 +94,7 @@ ol li::before{content:counter(v);counter-increment:v;flex:none;width:28px;height
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const LB=['가장 빠른 길','절충 길','터널 회피 길'];
+const LB=['가장 빠른 길','절충 길','터널 회피 길','직접 고친 길'];
 let S={from:{n:'서울역',x:126.9707,y:37.5547},to:{n:'강릉역',x:128.8994,y:37.7637},min:2000,nomw:false,allow:[],ban:[],v:0};
 // 처음부터 지나도 되는 터널(양방향). 판이 오를 때 새로 정한 것만 더해, 직접 지운 설정은 되살리지 않는다
 const OKAY=[[2,[6400,6403,6488,6489]],[3,[6487,6490]]]; // 사패산·수락산, 불암산
@@ -121,7 +121,7 @@ const PROV={강원특별자치도:'강원',전북특별자치도:'전북',제주
 const prepC=()=>{ctyK=ctyN.map(key)};
 /* 자료 받기 */
 async function load(url,cb){const r=await fetch(url);if(!r.ok)throw Error(r.status);const rd=r.body.getReader(),c=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;c.push(value);n+=value.length;cb&&cb(n)}return new Blob(c).text()}
-load('roads.json',n=>{$('run').textContent='지도 자료를 받는 중 '+(n/1e6).toFixed(1)+' / 약 6MB'}).then(t=>{$('run').textContent='도로망을 준비하는 중';W.postMessage({type:'load',text:t})}).catch(()=>{$('msg').textContent='지도 자료를 받지 못했습니다. 페이지를 새로 고쳐 주세요.'});
+load('roads.json',n=>{$('run').textContent='지도 자료를 받는 중 '+(n/1e6).toFixed(1)+' / 약 7MB'}).then(t=>{$('run').textContent='도로망을 준비하는 중';W.postMessage({type:'load',text:t})}).catch(()=>{$('msg').textContent='지도 자료를 받지 못했습니다. 페이지를 새로 고쳐 주세요.'});
 let wait=2;const got=l=>t=>{l(t);wait--;emd=null;prepC();for(const f of again)f()},again=[];
 const lost=w=>()=>{wait--;$('smsg').textContent=w+' 목록을 받지 못해 일부 검색이 되지 않습니다. 페이지를 새로 고쳐 주세요.'};
 load('places.json').then(got(t=>{places=prep(t)})).catch(lost('장소'));
@@ -133,11 +133,11 @@ load('signs.json').then(t=>{sg=JSON.parse(t);draw()}).catch(()=>{});
 let tr=null;load('terrain.json').then(t=>{const d=JSON.parse(t),add=(p,a,c)=>{let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];i?p.lineTo(x/1e4*KX,-y/1e4):p.moveTo(x/1e4*KX,-y/1e4)}if(c)p.closePath()},area=l=>{const p=new Path2D();for(const g of l)for(const q of g)add(p,q,1);return p};
   const v=[0,1,2].map(()=>new Path2D());for(const [k,a] of d.r)add(v[k],a);tr={f:area(d.f),w:area(d.w),r:v,rl:d.rl,l:d.l,p:d.p};draw()}).catch(()=>{});
 W.onerror=()=>{$('msg').textContent='이 브라우저에서 계산 기능을 시작하지 못했습니다.'};
-W.onmessage=e=>{const d=e.data;
+W.onmessage=e=>{const d=e.data;if(d.type==='custom')return edGot(d);
   if(d.type==='ready'){ready=true;ctyN=d.cty;tun=d.tun;prepC();for(const f of again)f();picks();land=d.land;base=d.base;build();$('run').disabled=false;go();return}
   if(d.id!==rid)return;d.min=asked;$('run').disabled=false;$('run').textContent='길 찾기';
-  if(d.error){R=null;$('msg').textContent=d.error;$('out').innerHTML='';draw();return}
-  R=d;R.routes=R.routes.filter(r=>r.same===undefined);
+  if(d.error){edEnd();R=null;$('msg').textContent=d.error;$('out').innerHTML='';draw();return}
+  edEnd();R=d;R.routes=R.routes.filter(r=>r.same===undefined);
   const far=Math.max(...d.snap);$('msg').textContent=far>1500?'고른 지점에서 가장 가까운 큰길까지 '+km(far)+' 떨어져 있습니다.':'';
   sel=R.routes.length-1;out();mins();fit();
 };
@@ -187,9 +187,9 @@ for(const [k,li,pb] of [['from','lf','pf'],['to','lt','pt']]){
   I.addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();on=Math.max(0,Math.min(o.length-1,on+(e.key==='ArrowDown'?1:-1)));show()}else if(e.key==='Enter'){clearTimeout(tm);o=find(I.value);take(o[on]||o[0])}else if(e.key==='Escape')L.innerHTML=''});
   L.addEventListener('pointerdown',e=>{const l=e.target.closest('[data-i]');if(l){e.preventDefault();take(o[+l.dataset.i])}});
   I.addEventListener('blur',()=>setTimeout(()=>{settle[k]();L.innerHTML=''},150));
-  $(pb).onclick=()=>{pick=pick===k?null:k;hint();if(pick)$('mapbox').scrollIntoView({block:'nearest'})};
+  $(pb).onclick=()=>{edEnd();pick=pick===k?null:k;hint();if(pick)$('mapbox').scrollIntoView({block:'nearest'})};
 }
-const hint=()=>{$('hint').textContent=pick?(pick==='from'?'출발지':'도착지')+'로 쓸 곳을 지도에서 누르세요':'';for(const [k,b] of [['from','pf'],['to','pt']])$(b).setAttribute('aria-pressed',pick===k)};
+const hint=()=>{$('edb').hidden=!R||!!pick;$('hint').textContent=pick?(pick==='from'?'출발지':'도착지')+'로 쓸 곳을 지도에서 누르세요':'';for(const [k,b] of [['from','pf'],['to','pt']])$(b).setAttribute('aria-pressed',pick===k)};
 $('swap').onclick=()=>{[S.from,S.to]=[S.to,S.from];$('from').value=S.from?.n||'';$('to').value=S.to?.n||'';save();go()};
 const mkm=v=>v<1000?v+'m':+(v/1000).toFixed(1)+'km';
 let mt=0;
@@ -243,14 +243,16 @@ function focusT(id,zoomTo){hl=id;const t=items.find(z=>z.id===id);document.query
   tip();draw()}
 function tip(){const t=items.find(z=>z.id===hl);$('tip').hidden=!t;if(t)$('tip').innerHTML=`<p><b>${t.no}. ${esc(t.label)}</b> ${km(t.len)}<small>${esc(t.spot)}${t.av?', 지금은 이 터널을 피해서 갑니다':''}</small></p>${choose(t)}<button type="button" id="tipx" aria-label="닫기">✕</button>`}
 $('tip').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='tipx')focusT(0);else setT(+b.dataset.t,b.dataset.b==='1')};
+const vlist=r=>r.vias.length?`<h2>경유지</h2><p class="note">지도의 '경유지 고치기'를 누르면 번호를 끌어 옮기거나 새로 넣을 수 있습니다.</p><ol>${r.vias.map((v,i)=>`<li><span>${esc(v.road||'이름 없는 도로')}<small>${esc(near(v))} 부근${v.clear<25?', 옆 도로와 가까워 내비가 다른 길로 잡을 수 있음':''}</small></span><button type="button" data-xy="${f5(v.y)}, ${f5(v.x)}">좌표 복사</button><button type="button" data-dv="${i}" aria-label="${i+1}번 경유지 지우기">지우기</button></li>`).join('')}</ol>`:'';
 function out(){
+  $('edb').hidden=!R;
   if(!R){$('out').innerHTML='';items=[];hl=0;tip();return}
   mkItems();tip();
   const m=R.min,what=m<=1?'터널·지하차도':mkm(m)+' 이상 터널·지하차도',r=R.routes[sel],f=R.routes[0];
   let h='<h2>길 비교</h2>'+R.routes.map((q,i)=>{const b=q.tunnels.filter(t=>t.banned),mx=Math.max(0,...q.tunnels.map(t=>t.len)),dt=q.sec-f.sec;
-    const last=i===R.routes.length-1&&i>0,name=q.mode===0?LB[0]:last?LB[2]:LB[1];
+    const last=q===R.routes.filter(z=>z.mode<3).pop()&&i>0,name=q.mode===3?LB[3]:q.mode===0?LB[0]:last?LB[2]:LB[1];
     return`<button type="button" class="card" id="c${i}" data-c="${i}" aria-pressed="${i===sel}"><span class="t"><b>${name}</b><span class="n">${hm(q.sec)}</span></span><p>${km(q.len)}${dt>60?', 빠른 길보다 '+hm(dt)+' 더':''}</p><p class="${b.length?'bad':''}">피할 ${what} ${b.length?b.length+'개':'없음'}${mx?', 가장 긴 곳 '+km(mx):''}</p><span class="strip" aria-hidden="true">${q.tunnels.map(t=>`<i class="${t.banned?'x':''}" style="left:${t.at/q.len*100}%;width:${t.len/q.len*100}%"></i>`).join('')}</span></button>`}).join('')+`<p class="note">띠는 출발지에서 도착지까지의 길이고, 빨간 칸이 피하려는 터널·지하차도, 나머지 칸이 더 짧거나 괜찮다고 정한 곳입니다.</p>`;
-  if(R.routes.length===1)h+=`<p>가장 빠른 길에 피할 터널이 없습니다. 그대로 출발하셔도 됩니다.</p>`;
+  if(R.routes.filter(z=>z.mode<3).length===1&&sel===0)h+=`<p>가장 빠른 길에 피할 터널이 없습니다. 그대로 출발하셔도 됩니다.</p>`;
   const left=r.tunnels.filter(t=>t.banned);
   if(r.mode===2&&left.length)h+=`<p class="bad">다른 길이 없어 피하지 못한 터널이 ${left.length}개 있습니다.</p>`;
   const L=legs(r);
@@ -258,7 +260,8 @@ function out(){
   h+=`<h2>내비로 열기</h2><div class="links">${L.map((l,i)=>`<a class="btn k" target="_blank" rel="noopener" href="${esc(kakao(l))}">카카오맵으로 열기${L.length>1?` (${i+1}구간, ${esc(l[l.length-1].n)}까지)`:''}</a>`).join('')}</div>`;
   if(L.length>1)h+=`<p class="note">카카오맵은 경유지를 5개까지 받아서 ${L.length}구간으로 나눴습니다. 앞 구간이 끝나면 안전한 곳에 세우고 다음 구간을 여세요.</p>`;
   if(r.viaFail)h+=`<p class="bad">이 길은 경유지로 고정하지 못했습니다. 다른 길을 고르세요.</p>`;
-  else if(r.vias.length)h+=`<p class="note">경유지 ${r.vias.length}개를 넣었습니다.${r.match!==undefined?` 교통 상황을 14가지로 바꿔 계산했을 때 화면의 길과 평균 ${Math.floor(r.match*100)}% 같았습니다${r.risk>0?`. 다만 ${Math.max(1,Math.round(r.risk*14))}가지 상황에서는 피할 터널로 들어갔으니 출발 전에 내비의 경로를 꼭 확인하세요`:''}.`:''} 내비는 경유지 사이를 자기 추천길로 안내하므로 일부 구간은 화면과 다를 수 있습니다. 평소 속도로 가장 빠른 길을 따라가 보니 ${r.check.tunnels.length<=left.length?'피할 터널이 '+(left.length?'늘지 않았습니다.':'없었습니다.'):'피할 터널이 '+r.check.tunnels.length+'개 나왔습니다. 지도에서 꼭 확인하세요.'}</p><h2>경유지</h2><ol>${r.vias.map(v=>`<li><span>${esc(v.road||'이름 없는 도로')}<small>${esc(near(v))} 부근</small></span><button type="button" data-xy="${f5(v.y)}, ${f5(v.x)}">좌표 복사</button></li>`).join('')}</ol>`;
+  else if(r.mode===3)h+=`<p class="note">직접 고친 경유지 ${r.vias.length}개를 차례로 지나는 가장 빠른 길입니다. 내비는 실시간 교통에 따라 일부 구간을 다르게 안내할 수 있습니다.</p>${left.length?`<p class="bad">이 길에는 피할 터널이 ${left.length}개 있습니다. 경유지를 더 옮기거나 다른 길을 고르세요.</p>`:''}${vlist(r)}`;
+  else if(r.vias.length)h+=`<p class="note">경유지 ${r.vias.length}개를 넣었습니다.${r.match!==undefined?` 교통 상황을 14가지로 바꿔 계산했을 때 화면의 길과 평균 ${Math.floor(r.match*100)}% 같았습니다${r.risk>0?`. 다만 ${Math.max(1,Math.round(r.risk*14))}가지 상황에서는 피할 터널로 들어갔으니 출발 전에 내비의 경로를 꼭 확인하세요`:''}.`:''} 내비는 경유지 사이를 자기 추천길로 안내하므로 일부 구간은 화면과 다를 수 있습니다. 평소 속도로 가장 빠른 길을 따라가 보니 ${r.check.tunnels.length<=left.length?'피할 터널이 '+(left.length?'늘지 않았습니다.':'없었습니다.'):'피할 터널이 '+r.check.tunnels.length+'개 나왔습니다. 지도에서 꼭 확인하세요.'}</p>${vlist(r)}`;
   if(!r.viaFail&&r.match<.85)h+=`<p class="bad">경유지만으로는 내비가 이 길을 그대로 따라가지 않을 수 있습니다.${S.nomw?' 내비 앱에서도 고속도로를 피하는 경로(무료 도로 등)를 고르세요.':''} 출발 전에 내비에 나온 길을 지도와 비교하세요.</p>`;
   const sq=i=>L.length>1?' '+(i+1)+'구간':'';
   if(WEB)h+=`<h2>다른 내비로 열기</h2><div class="links">${L.map((l,i)=>`<div class="half"><a class="btn" href="${esc(napp(l))}">네이버지도${sq(i)}</a><a class="btn" href="${esc(tapp(l))}">티맵${sq(i)}</a></div>`).join('')}</div><p class="note">휴대폰에 앱이 있어야 열립니다.${r.vias.length?` 열리면 경유지 ${r.vias.length}개가 들어갔는지 꼭 보세요. 빠지면 터널로 안내할 수 있습니다.`:''}</p>`+(r.vias.length?`<details><summary>티맵에 경유지가 안 들어갈 때: 한 구간씩 안내</summary><p class="note">경유지를 도착지로 삼아 차례로 안내받습니다. 한 곳에 가까워지면 옆자리에서 다음 버튼을 눌러 주세요.</p><div class="links">${L.flatMap((l,i)=>l.slice(1)).map((p,i)=>`<a class="btn" href="${esc(tapp([p,p]))}">티맵 ${i+1}. ${esc(p.n)}까지</a>`).join('')}</div></details>`:'');
@@ -271,7 +274,8 @@ function out(){
   $('out').innerHTML=h;
 }
 $('out').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.c){sel=+b.dataset.c;hl=0;out();fit();$('c'+sel).focus({preventScroll:true})}
+  if(b.dataset.dv){if(!ed)edStart();edDel(+b.dataset.dv)}
+  else if(b.dataset.c){edEnd();sel=+b.dataset.c;hl=0;out();fit();$('c'+sel).focus({preventScroll:true})}
   else if(b.dataset.xy)navigator.clipboard.writeText(b.dataset.xy).then(()=>{b.textContent='복사했습니다'},()=>{b.textContent=b.dataset.xy});
   else if(b.dataset.go)focusT(+b.dataset.go,true);
   else if(b.dataset.t)setT(+b.dataset.t,b.dataset.b==='1')};
@@ -297,14 +301,14 @@ function paint(){raf=0;const d=devicePixelRatio||1;cx.setTransform(d,0,0,d,0,0);
   if(R){cx.lineCap='butt';for(const t of items)if(t.av){trace(t.line,t.i0,t.i1);cx.strokeStyle=C.tun;cx.lineWidth=6;cx.stroke()}
     const z=items.find(t=>t.id===hl);if(z){trace(z.line,z.i0,z.i1);cx.lineCap='round';cx.strokeStyle='#ffcf24';cx.lineWidth=15;cx.stroke();trace(z.line,z.i0,z.i1);cx.strokeStyle=z.banned?C.tun:'#10192b';cx.lineWidth=7;cx.stroke()}}
   cx.textAlign='center';for(const [t,x,y] of CITY){const [a,b]=px(x,y);if(a>-20&&b>-20&&a<w+20&&b<h+20&&!['from','to'].some(k=>{if(!S[k])return 0;const q=px(S[k].x,S[k].y);return Math.abs(q[0]-a)<60&&Math.abs(q[1]-b)<34}))label(t,a,b)}
-  if(R)R.routes[sel].vias.forEach((v,i)=>{const [a,b]=px(v.x,v.y);cx.beginPath();cx.arc(a,b,12,0,7);cx.fillStyle='#0b4ea2';cx.fill();cx.lineWidth=2;cx.strokeStyle='#fff';cx.stroke();cx.fillStyle='#fff';cx.font='800 13px "Gothic A1",sans-serif';cx.fillText(i+1,a,b+4.5)});
+  if(R)curV().forEach((v,i)=>{const [a,b]=px(v.x,v.y),on=ed&&i===edS;if(ed){cx.beginPath();cx.arc(a,b,on?22:18,0,7);cx.fillStyle=on?'#ffcf24':'#ffcf2488';cx.fill()}cx.beginPath();cx.arc(a,b,12,0,7);cx.fillStyle='#0b4ea2';cx.fill();cx.lineWidth=2;cx.strokeStyle='#fff';cx.stroke();cx.fillStyle='#fff';cx.font='800 13px "Gothic A1",sans-serif';cx.fillText(i+1,a,b+4.5)});
   tags();
   for(const k of ['from','to'])if(S[k]){const [a,b]=px(S[k].x,S[k].y);cx.beginPath();cx.arc(a,b,9,0,7);cx.fillStyle='#ffcf24';cx.fill();cx.lineWidth=3;cx.strokeStyle='#10192b';cx.stroke();if(a<-10||b<-10||a>w+10||b>h+20)continue;cx.font='800 15px "Gothic A1",sans-serif';const q=cx.measureText(S[k].n).width/2+6;label(S[k].n,Math.max(q,Math.min(w-q,a)),b-17,1)}
 }
 // 터널 이름표: 고른 것 → 피할 곳 → 긴 순서로, 겹치지 않는 자리에만 이름을 적고 자리가 없으면 번호만 둔다
 let hits=[],box=[],free=()=>false;
 function tags(){hits=[];box=[];free=(x,y,W,H)=>x>2&&y>2&&x+W<w-2&&y+H<h-2&&!(x+W>w-62&&y<160)&&!box.some(b=>x<b[0]+b[2]&&b[0]<x+W&&y<b[1]+b[3]&&b[1]<y+H);
-  if(R)for(const v of R.routes[sel].vias){const [a,b]=px(v.x,v.y);box.push([a-13,b-13,26,26])}for(const k of ['from','to'])if(S[k]){const [a,b]=px(S[k].x,S[k].y);if(a<-10||b<-10||a>w+10||b>h+20)continue;cx.font='800 15px "Gothic A1",sans-serif';const q=cx.measureText(S[k].n).width/2+6,m=Math.max(q,Math.min(w-q,a));box.push([m-q,b-34,q*2,22],[a-12,b-12,24,24])}
+  if(R)for(const v of curV()){const [a,b]=px(v.x,v.y);box.push([a-13,b-13,26,26])}for(const k of ['from','to'])if(S[k]){const [a,b]=px(S[k].x,S[k].y);if(a<-10||b<-10||a>w+10||b>h+20)continue;cx.font='800 15px "Gothic A1",sans-serif';const q=cx.measureText(S[k].n).width/2+6,m=Math.max(q,Math.min(w-q,a));box.push([m-q,b-34,q*2,22],[a-12,b-12,24,24])}
   for(const [t,x,y] of CITY){const [a,b]=px(x,y);if(a>-20&&b>-20&&a<w+20&&b<h+20)box.push([a-16,b-14,32,18])}
   cx.textAlign='left';const L=[...(R?items:[])].sort((a,b)=>(b.id===hl)-(a.id===hl)||b.banned-a.banned||b.len-a.len);
   for(const t of L){const [a,b]=px(t.x,t.y),on=t.id===hl;if(a<-20||b<-20||a>w+20||b>h+20)continue;if(t.len*view.k/111320<1.2&&t.len<200&&!on)continue;
@@ -348,13 +352,32 @@ function fit(){const l=R?R.routes.flatMap(r=>r.line):[S.from,S.to].filter(Boolea
 function zoom(f,a=w/2,b=h/2){const p=ll(a,b);view.k=Math.min(40000,Math.max(40,view.k*f));const q=ll(a,b);view.x+=p[0]-q[0];view.y+=p[1]-q[1];draw()}
 $('zi').onclick=()=>zoom(1.7);$('zo').onclick=()=>zoom(1/1.7);$('zf').onclick=fit;
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
+/* 경유지 직접 고치기 */
+let ed=false,edV=null,edS=-1,edBase=0,edDrag=-1,edId=0,edOff=[0,0],edWait=false;
+function curV(){return ed&&edV?edV:R.routes[sel].vias}
+function edSay(t){const n=edV?edV.length:0;$('edo').hidden=ed;$('edp').hidden=!ed;$('edt').textContent=t||(edWait?'길을 다시 찾는 중입니다.':edS>=0?`${edS+1}번을 골랐습니다. 끌어서 옮기거나 지울 수 있습니다.`:n?'번호를 끌어 옮기세요. 길 위의 빈 곳을 누르면 경유지가 더해집니다.':'경유지를 넣을 도로를 지도에서 누르세요.');$('edd').hidden=!(edS>=0);$('edd').textContent=`${edS+1}번 지우기`;$('edr').hidden=!(R&&R.routes[sel]?.mode===3)}
+function edStart(){if(!R)return;pick=null;hint();focusT(0);ed=true;edS=-1;edWait=false;if(R.routes[sel].mode!==3)edBase=sel;edV=R.routes[sel].vias.map(v=>({...v}));edSay();draw()}
+function edEnd(){if(!ed)return;ed=false;edV=null;edS=edDrag=-1;edId++;edWait=false;edSay();draw()}
+function edAsk(){edWait=true;edSay();W.postMessage({type:'custom',id:++edId,o:{from:[S.from.x,S.from.y],to:[S.to.x,S.to.y],vias:edV,min:R.min,allow:S.allow,ban:S.ban}})}
+function edGot(d){if(d.id!==edId||!R||!ed)return;edWait=false;if(d.error){edV=R.routes[sel].vias.map(v=>({...v}));edS=-1;edSay(d.error+' 바꾸기 전으로 되돌렸습니다.');draw();return}
+  R.routes=R.routes.filter(r=>r.mode!==3);R.routes.push(d.route);sel=R.routes.length-1;edV=d.route.vias.map(v=>({...v}));if(edS>=edV.length)edS=-1;out();
+  const b=d.route.tunnels.filter(t=>t.banned).length,f=edS>=0&&edV[edS].clear<25;edSay(b?`이 길은 피할 터널 ${b}개를 지납니다. 경유지를 더 옮겨 보세요.`:f?`${edS+1}번은 옆 도로와 가깝습니다. 내비가 옆길로 잡을 수 있으니 갈림길에서 먼 곳으로 옮기는 편이 좋습니다.`:'');draw()}
+function edDel(i){edV.splice(i,1);edS=-1;edAsk();draw()}
+function edTap(x,y){const i=edHit(x,y);if(i>=0){edS=edS===i?-1:i;edSay();draw();return}
+  if(edV.length>=5){edSay('카카오맵이 받는 경유지는 5개까지입니다. 하나를 지우고 넣으세요.');return}
+  const p=ll(x,y),l=R.routes[sel].line,at=(X,Y)=>{let m=1e9,n=0;for(let j=1;j<l.length;j++){const a=l[j-1],b=l[j],dx=(b[0]-a[0])*KX,dy=b[1]-a[1],L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((X-a[0])*KX*dx+(Y-a[1])*dy)/L)):0,d=Math.hypot((a[0]-X)*KX+dx*t,a[1]-Y+dy*t);if(d<m){m=d;n=j-1+t}}return n},me=at(p[0],p[1]);
+  let n=0;while(n<edV.length&&at(edV[n].x,edV[n].y)<=me)n++;edV.splice(n,0,{x:p[0],y:p[1]});edS=n;edAsk();draw()}
+function edHit(x,y){let m=26,n=-1;edV.forEach((v,i)=>{const [a,b]=px(v.x,v.y),d=Math.hypot(a-x,b-y);if(d<m){m=d;n=i}});return n}
+$('edo').onclick=edStart;$('edx').onclick=edEnd;$('edd').onclick=()=>edDel(edS);
+$('edr').onclick=()=>{edId++;R.routes=R.routes.filter(r=>r.mode!==3);sel=Math.min(edBase,R.routes.length-1);edWait=false;edS=-1;edV=R.routes[sel].vias.map(v=>({...v}));out();edSay();draw()};
 const pt=new Map();let moved=0;
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.offsetX,e.offsetY]);if(pt.size===1)moved=0});
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.offsetX,e.offsetY]);if(pt.size===1){moved=0;edDrag=ed?edHit(e.offsetX,e.offsetY):-1;if(edDrag>=0){const q=px(edV[edDrag].x,edV[edDrag].y);edOff=[q[0]-e.offsetX,q[1]-e.offsetY]}}else if(edDrag>=0){edDrag=-1;edV=R.routes[sel].vias.map(v=>({...v}));draw()}});
 cv.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const n=[e.offsetX,e.offsetY];
-  if(pt.size===1){view.x-=(n[0]-o[0])/view.k/KX;view.y+=(n[1]-o[1])/view.k;moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);draw()}
+  if(pt.size===1&&edDrag>=0){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>=8){const q=ll(n[0]+edOff[0],n[1]+edOff[1]);edV[edDrag]={x:q[0],y:q[1]};edS=edDrag;draw()}}
+  else if(pt.size===1){view.x-=(n[0]-o[0])/view.k/KX;view.y+=(n[1]-o[1])/view.k;moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);draw()}
   else{const z=[...pt].find(([i])=>i!==e.pointerId)[1],a=Math.hypot(o[0]-z[0],o[1]-z[1]),b=Math.hypot(n[0]-z[0],n[1]-z[1]);moved=99;if(a>5)zoom(b/a,(n[0]+z[0])/2,(n[1]+z[1])/2)}
   pt.set(e.pointerId,n)});
-const up=e=>{const o=pt.get(e.pointerId);pt.delete(e.pointerId);if(o&&e.type==='pointerup'&&moved<8&&!pick&&R)focusT(hitT(o[0],o[1]));else if(o&&e.type==='pointerup'&&moved<8&&pick){const p=ll(o[0],o[1]),k=pick,v={x:p[0],y:p[1]};S[k]={n:(near(v).trim().split(' ').slice(-2).join(' ')||'고른 곳')+' 부근',...v};$(k).value=S[k].n;pick=null;hint();save();draw();if(S.from&&S.to)go()}};
+const up=e=>{const o=pt.get(e.pointerId);pt.delete(e.pointerId);if(ed&&o&&pt.size===0){const i=edDrag;edDrag=-1;if(e.type!=='pointerup'){edV=R.routes[sel].vias.map(v=>({...v}));draw()}else if(i>=0&&moved>=8)edAsk();else if(moved<8)edTap(o[0],o[1]);return}if(o&&e.type==='pointerup'&&moved<8&&!pick&&R)focusT(hitT(o[0],o[1]));else if(o&&e.type==='pointerup'&&moved<8&&pick){const p=ll(o[0],o[1]),k=pick,v={x:p[0],y:p[1]};S[k]={n:(near(v).trim().split(' ').slice(-2).join(' ')||'고른 곳')+' 부근',...v};$(k).value=S[k].n;pick=null;hint();save();draw();if(S.from&&S.to)go()}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 const ro=new ResizeObserver(()=>{const d=devicePixelRatio||1,o=w;w=cv.clientWidth;h=cv.clientHeight;cv.width=w*d;cv.height=h*d;if(!o||R)fit();else draw()});ro.observe(cv);
 const re=()=>{cols();draw()};new MutationObserver(re).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',re);document.fonts?.ready.then(draw);
